@@ -1,0 +1,13 @@
+Options -Indexes
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>
+
+# Block files that should never be served
+<FilesMatch "\.(sql|md|bak|old|orig|log)$">
+    Require all denied
+</FilesMatch>

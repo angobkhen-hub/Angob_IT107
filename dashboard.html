@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediQueue - Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g9:#0D3B7A;--g8:#1565C0;--g6:#26A69A;--mint:#E8F5F9;--amber:#26A69A;
+  --bg:#F2F8FB;--ink:#0F2A4A;--muted:#5A6B7B;--line:#D3E1EA;--red:#A63F2A;--white:#fff;
+  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);color:var(--ink);line-height:1.5;font-size:15px;min-height:100vh;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:0 56px 72px}
+
+/* ---------- animated background (fixed, no grid) ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(135deg,#F5FAFC,#E6F3F7 55%,#E8F4F8)}
+.bg .glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.bg .g1{width:520px;height:520px;left:-120px;top:-100px;background:rgba(21,101,192,.22);animation:drift1 24s ease-in-out infinite alternate}
+.bg .g2{width:460px;height:460px;right:-100px;bottom:-120px;background:rgba(38,166,154,.3);animation:drift2 28s ease-in-out infinite alternate}
+.bg .dot{position:absolute;bottom:-30px;border-radius:50%;opacity:.12;background:var(--g8);animation:rise var(--d,46s) linear infinite;animation-delay:var(--w,0s)}
+.bg .ic{position:absolute;bottom:-90px;width:var(--s,44px);height:var(--s,44px);color:var(--g8);opacity:.13;animation:rise var(--d,60s) linear infinite;animation-delay:var(--w,0s)}
+.bg .ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;animation:sway 9s ease-in-out infinite alternate}
+.bg .beat{position:absolute;left:0;bottom:8%;width:100%;height:110px;overflow:visible}
+.bg .beat path{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bg .beat .t{stroke:rgba(21,101,192,.10)}
+.bg .beat .p{stroke:rgba(21,101,192,.32);stroke-dasharray:6 94;animation:sweep2 9s linear infinite}
+@keyframes drift1{to{transform:translate(160px,120px) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-140px,-100px) scale(1.1)}}
+@keyframes rise{to{transform:translateY(-115vh)}}
+@keyframes sway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes sweep2{from{stroke-dashoffset:6}to{stroke-dashoffset:-94}}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:16px;flex-wrap:wrap;background:rgba(243,248,245,.78);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:12px;font:700 22px var(--head);color:var(--g9);text-decoration:none}
+.brand i{width:36px;height:36px;border-radius:10px;background:var(--amber);display:grid;place-items:center}
+.brand svg{width:20px;height:20px}
+.who{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:5px 6px;font-size:13.5px;color:var(--muted);box-shadow:0 6px 18px -10px rgba(13,59,122,.3)}
+.who .av{width:30px;height:30px;border-radius:50%;background:var(--g8);color:#fff;display:grid;place-items:center;font-weight:700;text-transform:uppercase}
+.who b{color:var(--ink)}
+.who button{border:0;cursor:pointer;background:var(--mint);color:var(--g8);font-weight:700;padding:6px 14px;border-radius:999px}
+.who button:hover{background:#D3EAF2}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1fr 460px;gap:64px;align-items:center;padding:36px 0 48px}
+.hero h1{font:800 clamp(40px,5.4vw,70px)/1 var(--head);letter-spacing:-.03em;color:var(--g9)}
+.hero p{color:var(--muted);max-width:46ch;font-size:16.5px}
+.ecg{display:block;width:min(300px,70%);height:34px;margin:14px 0 16px;overflow:visible}
+.ecg path{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ecg .track{stroke:rgba(21,101,192,.22)}
+.ecg .pulse{stroke:var(--g6);stroke-dasharray:26 74;stroke-dashoffset:26;animation:sweep 2.6s linear infinite}
+@keyframes sweep{from{stroke-dashoffset:26}to{stroke-dashoffset:-74}}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;list-style:none;padding:0}
+.steps li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px;font-size:13.5px;font-weight:600}
+.steps b{width:24px;height:24px;border-radius:50%;background:var(--amber);color:var(--g9);display:grid;place-items:center;font:800 12px var(--head)}
+
+/* queue ticket: the main thing on this page */
+.ticket{position:relative;background:#fff;border-radius:22px;padding:26px 30px;display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;border-top:7px solid var(--amber);box-shadow:0 28px 60px -24px rgba(13,59,122,.45);transform:rotate(1.2deg)}
+.ticket small{color:var(--muted);font-size:13px}
+.ticket strong{font:700 18px/1.2 var(--head);color:var(--g9)}
+.ticket .no{grid-row:1/4;grid-column:2;font:800 72px/1 var(--head);letter-spacing:-.03em;color:var(--g8);padding-left:24px;border-left:2px dashed var(--line);min-width:120px;text-align:center}
+.ticket .no.time{font-size:32px}
+.ticket.empty .no{color:var(--line)}
+.ticket.live::after{content:"";position:absolute;top:14px;right:16px;width:10px;height:10px;border-radius:50%;background:var(--g6);animation:beatdot 2s infinite}
+@keyframes beatdot{0%{box-shadow:0 0 0 0 rgba(38,166,154,.5)}70%,100%{box-shadow:0 0 0 10px rgba(38,166,154,0)}}
+
+/* ---------- cards ---------- */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}
+.card{background:var(--white);border-radius:24px;padding:36px;box-shadow:0 30px 70px -34px rgba(13,59,122,.38),0 0 0 1px rgba(21,101,192,.06);border-top:5px solid var(--amber)}
+.card.visits{border-top-color:var(--g8);position:sticky;top:88px}
+.card h2{font:800 26px var(--head);letter-spacing:-.015em;color:var(--g9)}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 20px}
+.step{font-weight:700;font-size:14.5px;margin:24px 0 10px;display:flex;gap:10px;align-items:center}
+.step b{width:26px;height:26px;border-radius:50%;background:var(--g8);color:#fff;display:grid;place-items:center;font:800 12.5px var(--head)}
+
+/* stations */
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.st{position:relative}
+.st input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.st label{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid #D6E4EC;border-radius:14px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s}
+.st label:hover{border-color:#A9C4D6}
+.st input:checked+label{border-color:var(--g8);background:var(--mint);box-shadow:0 0 0 4px rgba(21,101,192,.12)}
+.st input:focus-visible+label{outline:3px solid var(--amber);outline-offset:2px}
+.ico{flex:none;width:38px;height:38px;border-radius:11px;background:var(--mint);display:grid;place-items:center}
+.st input:checked+label .ico{background:var(--g8)}
+.ico svg{width:20px;height:20px;stroke:var(--g8);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st input:checked+label .ico svg{stroke:#fff}
+.tx{flex:1;min-width:0}
+.st strong{display:block;font-size:14px;line-height:1.2}
+.st small{font-size:12.5px;color:var(--muted)}
+.meter{display:block;height:4px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden;width:100%}
+.meter i{display:block;height:100%;background:var(--g6);min-width:6%;transition:width .3s}
+.meter i.busy{background:#F59E0B}
+.meter i.full{background:var(--red)}
+
+/* pills and toggle */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative;display:block}
+.pill input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.pill span{display:block;padding:8px 16px;border:1.5px solid #D6E4EC;border-radius:999px;font-size:14px;font-weight:500;background:#fff;transition:all .15s}
+.pill span small{display:block;font-size:11px;opacity:.7;font-weight:400;line-height:1.2}
+.pill input:hover+span{border-color:#A9C4D6}
+.pill input:checked+span{background:var(--g8);border-color:var(--g8);color:#fff}
+.pill input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
+.pill input:disabled+span{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.seg{display:inline-flex;background:var(--mint);border-radius:13px;padding:4px;margin-bottom:12px}
+.seg .pill span{border:0;border-radius:10px;padding:8px 18px;background:transparent}
+.seg .pill input:checked+span{background:#fff;color:var(--g9);box-shadow:0 2px 8px rgba(13,59,122,.15)}
+.hide{display:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
+.fld{display:grid;gap:6px;font-weight:600;font-size:14px;margin-bottom:12px}
+.fld input{height:48px;padding:0 14px;border:1.5px solid #D6E4EC;border-radius:13px;background:#fff;font-weight:400}
+.fld input:focus{outline:0;border-color:var(--g8);box-shadow:0 0 0 4px rgba(21,101,192,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1.5px solid #D6E4EC;background:#fff;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:500;cursor:pointer}
+.chip:hover{border-color:#A9C4D6}
+.chip.on{background:var(--g8);border-color:var(--g8);color:#fff}
+textarea{width:100%;min-height:90px;padding:13px 15px;border:1.5px solid #D6E4EC;border-radius:13px;resize:vertical;background:#fff}
+textarea::placeholder,.fld input::placeholder{color:#8A9DAE}
+textarea:focus{outline:0;border-color:var(--g8);box-shadow:0 0 0 4px rgba(21,101,192,.14)}
+.btn{width:100%;height:54px;margin-top:22px;border:0;border-radius:14px;background:linear-gradient(180deg,var(--g8),#0F4C9A);color:#fff;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 12px 24px -12px rgba(13,59,122,.75);transition:transform .05s,box-shadow .15s}
+.btn:hover:not(:disabled){box-shadow:0 16px 28px -12px rgba(13,59,122,.9)}.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.msg{margin-top:12px;font-size:14px;min-height:20px}
+.msg.err{color:var(--red);font-weight:600}.msg.ok{color:var(--g6);font-weight:600}
+
+/* visits */
+.empty{text-align:center;color:var(--muted);padding:28px 10px 12px}
+.vlist{list-style:none;padding:0;display:grid;gap:10px}
+.v{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid #E1EBF1;border-radius:14px;background:#fff}
+.v.off{opacity:.65}
+.v .n{min-width:52px;height:46px;padding:0 6px;border-radius:11px;background:var(--mint);color:var(--g8);display:grid;place-items:center;font:800 14px var(--head);text-align:center}
+.v strong{display:block;font-size:14.5px;line-height:1.25}
+.v small{display:block;color:var(--muted);font-size:12.5px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--mint);color:var(--g8);margin-left:6px;vertical-align:1px}
+.tag.cancelled,.tag.no_show{background:#F8E6E1;color:var(--red)}
+.tag.waiting,.tag.checked_in,.tag.in_progress{background:#FDF1D6;color:#6b5210}
+.v button{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--red);cursor:pointer}
+.v button:hover{background:#fff3f2;border-color:var(--red)}
+
+/* ---------- Book a visit: more color ---------- */
+section.card{border-top:0;overflow:hidden}
+.bkhead{position:relative;margin:-36px -36px 8px;padding:32px 36px 28px;color:#fff;overflow:hidden;
+  background:radial-gradient(420px 220px at 100% 0%,rgba(38,166,154,.45),transparent 65%),linear-gradient(135deg,#0D3B7A,#1565C0 75%)}
+.bkhead::after{content:"";position:absolute;right:-40px;bottom:-70px;width:200px;height:200px;border-radius:50%;border:2px solid rgba(255,255,255,.14);box-shadow:0 0 0 26px rgba(255,255,255,.05)}
+.bkhead h2{color:#fff;position:relative}
+.bkhead .sub{color:#cfe5dc;margin:6px 0 0;position:relative;max-width:52ch}
+.step{color:var(--g9)}
+.step b{background:var(--amber);color:var(--g9)}
+.stations{padding:16px;background:#F3F9FC;border:1px solid #E4EEF4;border-radius:18px}
+.st:nth-child(odd) .ico{background:#FDF1D6}
+.st:nth-child(odd) .ico svg{stroke:#8A5A00}
+.two>div{background:#F3F9FC;border:1px solid #E4EEF4;border-radius:18px;padding:2px 20px 20px}
+.two>div:last-child{background:#FFFAEE;border-color:#F1DFAE}
+.two>div:last-child .seg{background:#FBEFCB}
+.chip{background:#FFFAEE;border-color:#F1DFAE}
+.chip:hover{border-color:var(--amber)}
+.btn{background:linear-gradient(135deg,#1565C0,#0D3B7A);border-bottom:4px solid var(--amber)}
+
+/* ---------- Slightly larger text ---------- */
+body{font-size:16px}
+.who{font-size:14.5px}
+.hero p{font-size:17.5px}
+.steps li{font-size:14.5px}
+.ticket small{font-size:14.5px}
+.ticket strong{font-size:20px}
+.sub{font-size:15.5px}
+.step{font-size:16.5px}
+.st strong{font-size:15.5px}
+.st small{font-size:14px}
+.pill span{font-size:15.5px}
+.pill span small{font-size:12px}
+.fld{font-size:15.5px}
+textarea,.fld input{font-size:16px}
+.chip{font-size:15px}
+.msg{font-size:15px}
+.empty{font-size:15.5px}
+.v strong{font-size:16px}
+.v small{font-size:14px}
+.v .n{font-size:15px}
+.tag{font-size:12.5px}
+.v button{font-size:13.5px}
+.btn{font-size:17px}
+
+/* ---------- Your visits: status tickets ---------- */
+.card.visits{border-top:0;overflow:hidden}
+.vsum{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative}
+.vsum .s{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}
+.vsum .s.a{background:var(--amber);color:var(--g9)}
+.vlist{gap:14px}
+.v{grid-template-columns:96px minmax(0,1fr);gap:0;padding:0;border:1.5px solid #E1EBF1;border-radius:16px;overflow:hidden;background:#fff;align-items:stretch}
+.v.off{opacity:1}
+.v .n{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:auto;min-width:0;padding:14px 6px;border-radius:0;border-right:2px dashed rgba(0,0,0,.14);background:#E3F1E8;color:var(--g8);font:800 15px/1.15 var(--head);text-align:center}
+.v .n svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.v.waiting .n,.v.checked_in .n{background:#FDF1D6;color:#8A5A00}
+.v.in_progress .n{background:var(--g8);color:#fff}
+.v.cancelled .n,.v.no_show .n{background:#F8E6E1;color:var(--red)}
+.v.booked{border-color:#CFE3EC}
+.v.waiting,.v.checked_in{border-color:#F1DFAE}
+.v.in_progress{border-color:var(--g8);box-shadow:0 0 0 3px rgba(21,101,192,.12)}
+.v.cancelled,.v.no_show{opacity:.8}
+.vb{padding:12px 14px;min-width:0}
+.vtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.vtop strong{font-size:16px}
+.vtop .tag{margin:0}
+.vb small{overflow-wrap:anywhere}
+.vfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vfoot code{font:700 12px var(--body);letter-spacing:.04em;color:var(--muted);background:var(--mint);padding:3px 9px;border-radius:7px}
+.empty svg{display:block;width:46px;height:46px;margin:0 auto 10px;fill:none;stroke:var(--g8);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
+
+/* ---------- Softer look: blend with the background ---------- */
+header{position:sticky;top:0;background:none;backdrop-filter:none;padding:12px 0;pointer-events:none}
+header .brand,header .who{pointer-events:auto}
+header .brand{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 18px 6px 6px;box-shadow:0 6px 18px -10px rgba(13,59,122,.3)}
+.card.visits{top:84px}
+.bkhead{color:var(--g9);background:radial-gradient(360px 170px at 100% 0%,rgba(38,166,154,.16),transparent 70%),linear-gradient(180deg,#E8F5EF 0%,#FFFFFF 100%)}
+.bkhead::after{border:2px solid rgba(21,101,192,.07);box-shadow:0 0 0 26px rgba(21,101,192,.03)}
+.bkhead h2{color:var(--g9)}
+.bkhead .sub{color:var(--muted)}
+.vsum .s{background:#D3EAF2;color:var(--g8)}
+.vsum .s.a{background:var(--amber);color:var(--g9)}
+.stations,.two>div{background:#F7FBFD;border-color:#E8F0F5}
+.two>div:last-child{background:#FFFCF3;border-color:#F4E8C4}
+.two>div:last-child .seg{background:#FBF1D4}
+.btn{border-bottom:0}
+
+/* ---------- All green, no yellow tints ---------- */
+.st:nth-child(odd) .ico{background:var(--mint)}
+.st:nth-child(odd) .ico svg{stroke:var(--g8)}
+.two>div:last-child{background:#F7FBFD;border-color:#E8F0F5}
+.two>div:last-child .seg{background:var(--mint)}
+.chip{background:#F3F9FC;border-color:#D3E6EE}
+.chip:hover{border-color:var(--g6)}
+
+@media(max-width:1180px){.cols{grid-template-columns:1fr}.card.visits{position:static}.two{grid-template-columns:1fr}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:32px}.ticket{max-width:440px;transform:none}}
+@media(max-width:520px){.wrap{padding:0 16px 40px}.stations{grid-template-columns:1fr}.card{padding:22px 18px}.bkhead{margin:-22px -18px 8px;padding:24px 18px 22px}.two>div{padding:2px 14px 16px}.ticket{padding:20px}.ticket .no{font-size:56px;min-width:90px;padding-left:16px}}
+@media(prefers-reduced-motion:reduce){
+  .bg .glow,.bg .dot,.bg .ic,.bg .ic svg,.bg .beat .p,.ecg .pulse,.ticket.live::after{animation:none}
+  .ecg .pulse{stroke-dasharray:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="glow g1"></span><span class="glow g2"></span>
+  <span class="dot" style="left:8%;width:14px;height:14px;--d:48s"></span>
+  <span class="dot" style="left:30%;width:20px;height:20px;--d:62s;--w:-20s;background:var(--amber)"></span>
+  <span class="dot" style="left:52%;width:10px;height:10px;--d:54s;--w:-8s"></span>
+  <span class="dot" style="left:74%;width:16px;height:16px;--d:70s;--w:-35s;background:var(--amber)"></span>
+  <span class="dot" style="left:92%;width:18px;height:18px;--d:66s;--w:-42s"></span>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><g transform="rotate(-35 12 12)"><rect x="2" y="8" width="20" height="8" rx="4"/><path d="M12 8v8"/></g></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12h6M12 9v6"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+  </defs></svg>
+  <svg class="beat" viewBox="0 0 1200 110" preserveAspectRatio="none">
+    <path class="t" pathLength="100" d="M0 55h180l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h160"/>
+    <path class="p" pathLength="100" d="M0 55h180l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h160"/>
+  </svg>
+  <span class="ic" style="left:5%;--s:54px;--d:72s;--w:-10s"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span>
+  <span class="ic" style="left:22%;--s:40px;--d:58s;--w:-34s"><svg viewBox="0 0 24 24"><use href="#i-pill"/></svg></span>
+  <span class="ic" style="left:44%;--s:60px;--d:80s;--w:-52s"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+  <span class="ic" style="left:64%;--s:44px;--d:64s;--w:-22s"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg></span>
+  <span class="ic" style="left:82%;--s:56px;--d:76s;--w:-60s"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <a class="brand" href="dashboard.html"><i><svg viewBox="0 0 24 24" fill="#0D3B7A"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></i>MediQueue</a>
+    <div class="who"><span class="av" id="av">?</span><span>Signed in as <b id="who">...</b></span><button type="button" id="logout">Log out</button></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 id="hello">Hello</h1>
+      <svg class="ecg" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true">
+        <path class="track" d="M0 17h90l10-13 14 26 12-22 8 9h166"/>
+        <path class="pulse" pathLength="100" d="M0 17h90l10-13 14 26 12-22 8 9h166"/>
+      </svg>
+      <p>Book a time slot at your barangay health station, or join today’s queue. We’ll hold your place and show you when it’s your turn.</p>
+      <ol class="steps">
+        <li><b>1</b>Pick a time</li><li><b>2</b>Get your code</li><li><b>3</b>Check in on arrival</li>
+      </ol>
+    </div>
+    <div class="ticket empty" id="ticket" aria-live="polite"></div>
+  </section>
+
+  <div class="cols">
+    <section class="card">
+      <div class="bkhead">
+        <h2>Book a visit</h2>
+        <p class="sub">Choose your station, service and time, then tell us why you’re coming.</p>
+      </div>
+
+      <form id="bookForm" novalidate>
+        <p class="step" style="margin-top:0"><b>1</b>Barangay health station</p>
+        <div class="stations" id="stations" role="radiogroup" aria-label="Barangay health station"></div>
+
+        <div class="two"><div>
+          <p class="step"><b>2</b>Service</p>
+          <div class="pills" id="services"></div>
+        </div><div>
+          <p class="step"><b>3</b>When are you coming?</p>
+          <div class="seg">
+            <label class="pill"><input type="radio" name="mode" id="m1" value="slot" checked><span>Pick a time</span></label>
+            <label class="pill"><input type="radio" name="mode" id="m2" value="queue"><span>Join today’s queue</span></label>
+          </div>
+          <label class="fld" id="dateWrap">Date<input type="date" id="date"></label>
+          <div class="pills" id="slots"></div>
+          <p class="sub" id="slotNote" style="margin:8px 0 0">Choose a station, service and date to see open times.</p>
+          <p class="sub hide" id="queueNote" style="margin:0">You’ll get the next queue number. Come in when it’s close to your turn.</p>
+        </div></div>
+
+        <p class="step"><b>4</b>Reason for your visit</p>
+        <p class="sub" id="chipNote" style="margin:0 0 8px">Quick picks</p>
+        <div class="chips" id="chips"></div>
+        <textarea id="reason" maxlength="300" placeholder="For example: fever for two days" aria-label="Reason for your visit"></textarea>
+
+        <button class="btn" type="submit" id="go">Book this slot</button>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+    </section>
+
+    <aside class="card visits">
+      <div class="bkhead">
+        <h2>Your visits</h2>
+        <p class="sub">Upcoming and recent bookings.</p>
+        <div class="vsum" id="vsum"></div>
+      </div>
+      <div id="visits"></div>
+    </aside>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+(() => {
+const AVG_MIN = 10, REFRESH_MS = 15000;
+const LABELS = { booked:'Booked', checked_in:'Checked in', waiting:'Waiting', in_progress:'In progress', done:'Done', cancelled:'Cancelled', no_show:'No-show' };
+const EMERGENCY = /chest\s*pain|difficulty\s*breathing|trouble\s*breathing|hard\s*to\s*breathe|can.?t\s*breathe|shortness\s*of\s*breath|heavy\s*bleeding|severe\s*bleeding|unconscious|passed\s*out|seizure|convulsion|stroke|overdose|poison|suicid|hirap\s*huminga|sakit\s*sa\s*dibdib|matinding\s*pagdurugo|dumudugo|nawalan\s*ng\s*malay|nahimatay/i;
+const EMERGENCY_MSG = 'Your symptoms may be an emergency. Please do not wait for a booking. Call 911 or go to the nearest hospital now.';
+const ICON = '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+const fmtTime = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const addDays = (ymd, n) => { const d = new Date(ymd + 'T00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+// api() from common.js adds the security token; plain fetch is only a fallback.
+const call = typeof api === 'function' ? api : async (url, body) => {
+  const r = await fetch(url, { method: body ? 'POST' : 'GET', credentials:'same-origin',
+    headers: body ? { 'Content-Type':'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); j.status = r.status; return j;
+};
+
+const st = { station:null, service:null, mode:'slot', date:'', slot:'', blocked:false };
+let drawn = false, busy = false, slotReq = 0;
+
+function setMsg(m, cls){ const e = $('msg'); e.textContent = m || ''; e.className = 'msg' + (cls ? ' ' + cls : ''); }
+function syncBtn(){
+  $('go').disabled = busy || st.blocked;
+  $('go').textContent = st.mode === 'slot' ? 'Book this slot' : "Join today's queue";
+}
+
+function drawStations(list){
+  $('stations').innerHTML = list.map(s => `
+    <div class="st"><input type="radio" name="station" id="st${+s.id}" value="${+s.id}" data-n="${esc(s.name)}">
+      <label for="st${+s.id}"><span class="ico">${ICON}</span>
+        <span class="tx"><strong>${esc(s.name)}</strong><small class="cnt">No one waiting</small><span class="meter"><i style="width:8%"></i></span></span>
+      </label></div>`).join('');
+}
+function updateCounts(counts){
+  document.querySelectorAll('#stations input').forEach(inp => {
+    const n = +((counts || {})[inp.dataset.n]) || 0;
+    const box = inp.parentElement;
+    box.querySelector('.cnt').textContent = n === 0 ? 'No one waiting' : n + ' waiting';
+    const bar = box.querySelector('.meter i');
+    bar.className = n >= 5 ? 'full' : n >= 3 ? 'busy' : '';
+    bar.style.width = Math.min(Math.max(n * 16, 8), 100) + '%';
+  });
+}
+function drawServices(list){
+  $('services').innerHTML = list.map(s => `<label class="pill"><input type="radio" name="service" value="${+s.id}"><span>${esc(s.name)}</span></label>`).join('');
+}
+
+async function refreshSlots(){
+  const box = $('slots'), note = $('slotNote'); st.slot = '';
+  if (st.mode === 'queue'){ box.innerHTML = ''; return; }
+  if (!st.station || !st.service || !st.date){ box.innerHTML = ''; note.textContent = 'Choose a station, service and date to see open times.'; return; }
+  const req = ++slotReq;
+  note.textContent = 'Checking open times...';
+  const d = await call(`php/slots.php?station_id=${st.station}&service_id=${st.service}&date=${encodeURIComponent(st.date)}`);
+  if (req !== slotReq) return;
+  if (!d.success){ box.innerHTML = ''; note.textContent = d.error || 'Could not load times.'; return; }
+  if (!d.open || !d.slots.length){ box.innerHTML = ''; note.textContent = d.reason || 'No times available.'; return; }
+  const any = d.slots.some(s => s.status === 'open');
+  note.textContent = any ? 'Pick a time. Please arrive up to 15 minutes early to check in.' : 'All times on this day are full or past. Try another date.';
+  box.innerHTML = d.slots.map(s => `
+    <label class="pill"><input type="radio" name="slot" value="${esc(s.time)}" ${s.status !== 'open' ? 'disabled' : ''}>
+      <span>${esc(s.label)}<small>${s.status === 'full' ? 'Full' : s.status === 'past' ? 'Closed' : (s.capacity - s.taken) + ' left'}</small></span></label>`).join('');
+}
+
+function renderTicket(a, ahead){
+  const el = $('ticket');
+  if (!a){
+    el.className = 'ticket empty';
+    el.innerHTML = '<small>Your place in line</small><strong>No active visit yet</strong><small>Book a time slot or join today’s queue.</small><span class="no">--</span>';
+    return;
+  }
+  const booked = a.status === 'booked', serving = a.status === 'in_progress';
+  const big = booked ? fmtTime(a.slot_time) : '#' + +a.queue_number;
+  const title = booked ? 'Your appointment' : serving ? 'Your turn now' : 'Your queue number';
+  let sub;
+  if (booked) sub = fmtDate(a.visit_date) + ' · check in 15 min before';
+  else if (serving) sub = 'Please go to the station.';
+  else sub = ahead === 0 ? "You're next." : `${ahead} ahead · about ${ahead * AVG_MIN} min`;
+  el.className = 'ticket live';
+  el.innerHTML = `<small>${esc(a.service || 'Visit')} · ${esc(a.barangay)}</small><strong>${esc(title)}</strong><small>${esc(sub)} · Code ${esc(a.booking_code || '-')}</small><span class="no${booked ? ' time' : ''}">${esc(big)}</span>`;
+}
+
+const VIC = {
+  booked:'<path d="M7 3v3M17 3v3M4 9h16M5 5h14v15H5z"/>',
+  waiting:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  checked_in:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  in_progress:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  done:'<path d="M5 12l5 5 9-10"/>',
+  cancelled:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  no_show:'<circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/>'
+};
+const vIcon = s => `<svg viewBox="0 0 24 24" aria-hidden="true">${VIC[s] || VIC.waiting}</svg>`;
+function renderVisits(list){
+  const act = list.filter(v => ['booked','checked_in','waiting','in_progress'].includes(v.status)).length;
+  const dn = list.filter(v => v.status === 'done').length;
+  const off = list.filter(v => v.status === 'cancelled' || v.status === 'no_show').length;
+  $('vsum').innerHTML = list.length ? `<span class="s a">${act} active</span><span class="s">${dn} done</span><span class="s">${off} cancelled</span>` : '';
+  $('visits').innerHTML = list.length ? '<ul class="vlist">' + list.map(v => `
+    <li class="v ${esc(v.status)}">
+      <div class="n">${vIcon(v.status)}<span>${v.slot_time ? esc(fmtTime(v.slot_time)) : '#' + +v.queue_number}</span></div>
+      <div class="vb">
+        <div class="vtop"><strong>${esc(v.barangay)}</strong><span class="tag ${esc(v.status)}">${esc(LABELS[v.status] || v.status)}</span></div>
+        <small>${esc(fmtDate(v.visit_date))}${v.service ? ' · ' + esc(v.service) : ''}</small>
+        <small>${esc(v.reason)}</small>
+        <div class="vfoot">${v.booking_code ? `<code>${esc(v.booking_code)}</code>` : '<span></span>'}
+          ${v.can_cancel ? `<button type="button" class="cancel" data-id="${+v.id}">Cancel</button>` : ''}</div>
+      </div>
+    </li>`).join('') + '</ul>' : '<div class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/></svg>No visits yet. Pick a station and book your first visit.</div>';
+}
+
+async function load(bg){
+  const d = await call('php/dashboard.php' + (bg ? '?bg=1' : ''));
+  if (d.status === 401) return location.replace('login.html');
+  if (!d.success) return;
+  const name = (d.fullName || 'there').trim();
+  $('who').textContent = name;
+  $('av').textContent = name[0] || '?';
+  $('hello').textContent = 'Hello, ' + (name.split(' ')[0] || 'there');
+
+  if (!drawn){
+    drawStations(d.stations || []); drawServices(d.services || []);
+    st.date = d.today; $('date').value = d.today; $('date').min = d.today; $('date').max = addDays(d.today, d.maxDays || 14);
+    drawn = true;
+  }
+  updateCounts(d.counts);
+  st.blocked = !!d.blockedUntil;
+  if (st.blocked) setMsg('Booking is paused until ' + fmtDate(d.blockedUntil) + ' because of missed appointments. You can still walk in to the station.', 'err');
+  renderTicket(d.active, d.ahead);
+  renderVisits(d.visits || []);
+  syncBtn();
+}
+
+// events
+$('stations').addEventListener('change', e => { st.station = +e.target.value || null; setMsg(''); refreshSlots(); });
+$('services').addEventListener('change', e => {
+  st.service = +e.target.value || null; setMsg(''); refreshSlots();
+  const lbl = e.target.closest('label');
+  renderChips(lbl ? lbl.querySelector('span').textContent.trim() : '');
+});
+$('date').addEventListener('change', e => { st.date = e.target.value; refreshSlots(); });
+$('slots').addEventListener('change', e => { st.slot = e.target.value; setMsg(''); });
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => {
+  st.mode = document.querySelector('input[name=mode]:checked').value;
+  const q = st.mode === 'queue';
+  $('dateWrap').classList.toggle('hide', q); $('slots').classList.toggle('hide', q);
+  $('slotNote').classList.toggle('hide', q); $('queueNote').classList.toggle('hide', !q);
+  syncBtn(); refreshSlots();
+}));
+
+// Reason suggestions that change with the chosen service (matched by words in the service name).
+const DEFAULT_CHIPS = ['Fever and cough', 'Prenatal check-up', 'Vaccination', 'Blood pressure check'];
+const SUGGEST = [
+  [/blood\s*pressure|hypertens/i, ['Routine blood pressure check', 'High blood pressure follow-up', 'Dizziness or headache', 'Medicine refill for hypertension']],
+  [/prenatal|pregnan/i, ['Monthly prenatal check-up', 'Pregnancy vitamins', 'Tetanus shot during pregnancy', 'Questions about my pregnancy']],
+  [/immuniz|vaccin/i, ['Child vaccination', 'Flu vaccine', 'Booster shot', 'Update my vaccination record']],
+  [/general|consult/i, ['Fever and cough', 'Headache or body pain', 'Stomach ache or diarrhea', 'Skin rash or wound check']],
+];
+let chipList = [];
+function renderChips(serviceName){
+  const hit = serviceName && SUGGEST.find(s => s[0].test(serviceName));
+  const next = hit ? hit[1] : DEFAULT_CHIPS;
+  // If the box still holds an old suggestion, clear it so it does not clash with the new service.
+  if (chipList.includes($('reason').value)) $('reason').value = '';
+  chipList = next;
+  $('chips').innerHTML = '';
+  next.forEach(t => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = t;
+    c.onclick = () => { $('reason').value = t; setMsg(''); document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); };
+    $('chips').appendChild(c);
+  });
+  $('chipNote').textContent = hit ? 'Suggestions for ' + serviceName : 'Quick picks';
+}
+renderChips('');
+$('reason').addEventListener('input', () => {
+  document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  if (EMERGENCY.test($('reason').value)) setMsg(EMERGENCY_MSG, 'err'); else if ($('msg').classList.contains('err')) setMsg('');
+});
+
+$('bookForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const reason = $('reason').value.trim();
+  if (!st.station) return setMsg('Choose a health station first.', 'err');
+  if (!st.service) return setMsg('Choose a service.', 'err');
+  if (st.mode === 'slot' && !st.slot) return setMsg('Pick a time slot.', 'err');
+  if (!reason) return setMsg('Tell us why you are coming, or tap a quick option.', 'err');
+  if (EMERGENCY.test(reason)) return setMsg(EMERGENCY_MSG, 'err');
+  busy = true; syncBtn();
+  try {
+    const d = await call('php/book.php', { mode: st.mode, station_id: st.station, service_id: st.service, date: st.date, slot_time: st.slot, reason });
+    if (d.success){
+      $('reason').value = ''; document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      setMsg(d.message || 'Booked.', 'ok');
+      await load();
+    } else {
+      const er = d.errors || {};
+      setMsg(d.message || er.general || er.barangay || er.reason || 'Could not complete the booking. Try again.', 'err');
+    }
+    refreshSlots();
+  } catch { setMsg('Could not complete the booking. Check your connection and try again.', 'err'); }
+  busy = false; syncBtn();
+});
+
+$('visits').addEventListener('click', async e => {
+  const b = e.target.closest('.cancel'); if (!b) return;
+  if (!confirm('Cancel this visit and give up your place?')) return;
+  const d = await call('php/cancel.php', { id: +b.dataset.id });
+  setMsg(d.message || (d.success ? 'Visit cancelled.' : 'Could not cancel.'), d.success ? 'ok' : 'err');
+  load(); refreshSlots();
+});
+
+$('logout').addEventListener('click', async () => { try { await call('php/logout.php', {}); } finally { location.href = 'login.html'; } });
+
+load();
+setInterval(() => { if (!document.hidden) load(true); }, REFRESH_MS);
+})();
+</script>
+</body>
+</html>

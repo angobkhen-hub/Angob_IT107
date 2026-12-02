@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediQueue - Create account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1565C0;--deep:#0D3B7A;--ink:#0F2A4A;--muted:#5A6B7B;--amber:#26A69A;
+  --paper:#F2F8FB;--line:#D3E1EA;--rust:#A63F2A;--ok:#2F7A4D;--mint:#E8F5F9;
+  --head:'Bricolage Grotesque','Trebuchet MS',sans-serif;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);font-size:15px;line-height:1.5;color:var(--ink);background:#F2F8FB}
+[hidden]{display:none!important}
+a{color:var(--green)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* ---------- animated background (fixed, no grid) ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(135deg,#F5FAFC,#E6F3F7 55%,#E8F4F8)}
+.bg .glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.bg .g1{width:520px;height:520px;left:-120px;top:-100px;background:rgba(21,101,192,.22);animation:drift1 24s ease-in-out infinite alternate}
+.bg .g2{width:460px;height:460px;right:-100px;bottom:-120px;background:rgba(38,166,154,.3);animation:drift2 28s ease-in-out infinite alternate}
+.bg .dot{position:absolute;bottom:-30px;border-radius:50%;opacity:.12;background:var(--green);animation:rise var(--d,46s) linear infinite;animation-delay:var(--w,0s)}
+@keyframes drift1{to{transform:translate(160px,120px) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-140px,-100px) scale(1.1)}}
+@keyframes rise{to{transform:translateY(-115vh)}}
+
+.bg .g3{width:420px;height:420px;left:38%;top:30%;background:rgba(21,101,192,.14);animation:drift1 32s ease-in-out infinite alternate-reverse}
+.bg .ico{position:absolute;bottom:-90px;width:var(--s,44px);height:var(--s,44px);color:var(--green);opacity:.14;animation:rise var(--d,60s) linear infinite;animation-delay:var(--w,0s)}
+.bg .ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.bg .ring{position:absolute;left:66%;top:42%;width:320px;height:320px;margin:-160px 0 0 -160px;border:2px solid rgba(21,101,192,.16);border-radius:50%;opacity:0;animation:ring 10s ease-out infinite;animation-delay:var(--w,0s)}
+@keyframes ring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.bg .beat{position:absolute;left:0;bottom:10%;width:100%;height:110px;overflow:visible}
+.bg .beat path{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bg .beat .t{stroke:rgba(21,101,192,.12)}
+.bg .beat .p{stroke:rgba(21,101,192,.35);stroke-dasharray:6 94;animation:sweep2 9s linear infinite}
+@keyframes sweep2{from{stroke-dashoffset:6}to{stroke-dashoffset:-94}}
+
+/* ---------- layout ---------- */
+.page{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:40px 48px;display:flex;flex-direction:column;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:10px;font:700 22px var(--head);color:var(--deep);text-decoration:none}
+.brand i{width:36px;height:36px;border-radius:10px;background:var(--amber);display:grid;place-items:center}
+.brand svg{width:18px;height:18px}
+.pitch h1{font:800 clamp(34px,4vw,54px)/1.04 var(--head);letter-spacing:-.025em;color:var(--deep);max-width:12ch}
+.pitch p{margin-top:16px;max-width:40ch;font-size:16.5px;color:var(--muted)}
+.ecg{display:block;width:100%;max-width:520px;height:40px;margin:26px 0 22px;overflow:visible}
+.ecg path{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ecg .track{stroke:rgba(21,101,192,.25)}
+.ecg .pulse{stroke:var(--green);stroke-dasharray:22 78;stroke-dashoffset:22;animation:sweep 3s linear infinite}
+@keyframes sweep{from{stroke-dashoffset:22}to{stroke-dashoffset:-78}}
+.steps{list-style:none;padding:0;display:grid;gap:12px;max-width:42ch}
+.steps li{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-size:15px}
+.steps b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--deep);display:grid;place-items:center;font:800 13px var(--head)}
+.ticket{width:min(350px,100%);background:#fff;border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;border-top:6px solid var(--amber);transform:rotate(-2deg);box-shadow:0 18px 40px -16px rgba(13,59,122,.35)}
+.ticket small{color:var(--muted);font-size:12.5px}
+.ticket strong{font:700 15px var(--head)}
+.ticket .no{grid-row:1/3;grid-column:2;font:800 54px/1 var(--head);color:var(--green);padding-left:16px;border-left:2px dashed var(--line)}
+.legal{margin-top:14px;font-size:12.5px;color:var(--muted)}
+
+/* ---------- form card ---------- */
+.main{padding:32px 40px 48px;display:flex;justify-content:center;align-items:flex-start}
+.card{width:100%;max-width:700px;background:#fff;border-radius:26px;padding:34px 36px 30px;box-shadow:0 30px 70px -30px rgba(13,59,122,.35),0 0 0 1px rgba(21,101,192,.06)}
+.top h2{font:800 30px/1.1 var(--head);letter-spacing:-.02em;color:var(--deep)}
+.top p{color:var(--muted);margin-top:6px}
+.progress{position:sticky;top:0;z-index:5;background:linear-gradient(#fff 85%,rgba(255,255,255,0));padding:16px 0 14px}
+.progress .track{height:7px;border-radius:9px;background:var(--mint);overflow:hidden}
+#progressBar{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber));border-radius:9px;transition:width .4s ease}
+#progressSteps{display:flex;gap:8px;margin-top:10px}
+#progressSteps span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--head);background:var(--mint);color:var(--muted);transition:background .2s}
+#progressSteps span.done{background:var(--green);color:#fff}
+#progressText{display:block;margin-top:8px;font-size:13px;font-weight:600;color:var(--muted)}
+
+/* sections built by register.js */
+.form-section{border:0;min-width:0;padding:24px 0 10px;border-top:1px solid var(--line)}
+.form-section__legend{float:left;width:100%;display:flex;align-items:center;gap:12px;padding:0;font:800 18px var(--head);color:var(--deep);margin-bottom:4px}
+.form-section__n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--head);color:#fff;background:var(--green);transition:background .2s}
+.form-section.done .form-section__n{background:var(--amber);color:var(--deep)}
+.form-section__sub{clear:both;display:block;margin:0 0 6px 42px;font-size:13.5px;color:var(--muted)}
+.form-section__grid{clear:both;display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:16px;padding-top:12px}
+.form-section--health{background:var(--mint);border-radius:18px;padding:24px 22px 18px;margin-top:22px;border-top:0}
+.form-section--health .toggle-pw{background:#fff}
+.field label{display:block;margin-bottom:6px;font-size:13.5px;font-weight:600}
+.req{color:var(--rust);margin-left:2px}
+.opt{margin-left:6px;font-size:12px;font-weight:500;color:var(--muted)}
+.field input,.field select,.captcha input{width:100%;height:48px;padding:0 15px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #D6E4EC;border-radius:13px;transition:border-color .15s,box-shadow .15s}
+.field input::placeholder,.captcha input::placeholder{color:#8A9DAE}
+.field input:hover,.field select:hover{border-color:#A9C4D6}
+.field input:focus,.field select:focus,.captcha input:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 4px rgba(21,101,192,.14)}
+.field input.bad,.field select.bad{border-color:var(--rust);box-shadow:0 0 0 4px rgba(166,63,42,.1)}
+.field input[readonly]{background:var(--mint);color:var(--deep);font-weight:600}
+.field select option:disabled{color:#a9b9b3}
+.field-error{margin-top:5px;font-size:13px;font-weight:600;color:var(--rust)}
+.field-error:empty{display:none}
+.field-error.ok{color:var(--ok)}
+.hint{margin-top:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.hint:empty{display:none}
+.pw-rules{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px;color:var(--muted)}
+.pw-rules li{display:flex;align-items:center;gap:8px}
+.pw-rules li::before{content:"";flex:none;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:800;line-height:1}
+.pw-rules li.ok{color:var(--ok);font-weight:600}
+.pw-rules li.ok::before{content:"\2713";background:var(--ok);border-color:var(--ok);color:#fff}
+@media(max-width:560px){.pw-rules{grid-template-columns:1fr}}
+.password-box{position:relative}
+.password-box input{padding-right:74px}
+.toggle-pw{position:absolute;right:7px;top:7px;height:34px;padding:0 12px;border:0;border-radius:9px;background:var(--mint);color:var(--green);font:700 13px var(--body);cursor:pointer}
+.toggle-pw:hover{background:#D3EAF2}
+/* browser autofill: keep fields white */
+input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 100px #fff inset;-webkit-text-fill-color:var(--ink)}
+
+/* captcha, consent, submit */
+.captcha{display:grid;gap:10px;margin:14px 0 16px;padding:18px;background:var(--mint);border:1px solid #D3E6EE;border-radius:16px}
+.captcha label{font-size:13.5px;font-weight:700}
+.captcha .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.captcha img{width:min(100%,280px);height:auto;aspect-ratio:10/3;object-fit:contain;border:1.5px solid #D3E6EE;border-radius:10px;background:#fff}
+.captcha button{height:42px;padding:0 16px;border:1.5px solid #D3E6EE;background:#fff;border-radius:11px;font:700 13.5px var(--body);color:var(--deep);cursor:pointer}
+.captcha button:hover{border-color:var(--green)}
+.consent{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;background:#FFFAEE;border:1px solid #F1DFAE;border-radius:14px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.consent input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--green)}
+.consent a{font-weight:700}
+#e-consent{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--rust)}
+#e-consent:empty,#error:empty{display:none}
+#error{margin-top:14px;padding:11px 14px;background:#F8E6E1;color:var(--rust);border-radius:11px;font-size:14px;font-weight:600}
+.submit{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin-top:18px;border:0;border-radius:14px;background:linear-gradient(180deg,var(--green),#0F4C9A);color:#fff;font:700 16px var(--body);cursor:pointer;box-shadow:0 12px 24px -12px rgba(13,59,122,.75);transition:transform .05s,box-shadow .15s}
+.submit:hover{box-shadow:0 16px 28px -12px rgba(13,59,122,.9)}
+.submit:active{transform:translateY(1px)}
+.login{margin-top:18px;text-align:center;color:var(--muted)}
+.login a{font-weight:700}
+
+/* email verification step (built by register.js) */
+#verifyBox{padding-top:8px}
+#verifyBox h2{font:800 30px/1.1 var(--head);letter-spacing:-.02em;color:var(--deep)}
+.vsub{margin:8px 0 22px;color:var(--muted)}
+#vOk{margin:0 0 16px;padding:12px 14px;background:#E3F1E8;color:var(--deep);border-radius:11px;font-weight:600}
+#vCode{height:60px;text-align:center;font:700 26px var(--head);letter-spacing:.4em;padding-left:.4em}
+.vresend{display:flex;align-items:center;gap:12px;margin-top:16px}
+#vResend{height:44px;padding:0 16px;border:1.5px solid var(--line);background:#fff;border-radius:11px;font:700 13.5px var(--body);color:var(--deep);cursor:pointer}
+#vResend:hover:not(:disabled){border-color:var(--green)}
+#vResend:disabled{opacity:.5;cursor:not-allowed}
+#vTimer{font-size:13px;color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .page{grid-template-columns:1fr}
+  .side{position:static;height:auto;padding:24px 20px 0;gap:14px}
+  .pitch p,.steps,.ecg,.ticket,.legal,.side>div:last-child{display:none}
+  .pitch h1{font-size:28px;max-width:none;margin-top:10px}
+  .main{padding:18px 14px 36px}
+  .card{padding:24px 18px}
+}
+@media(max-width:560px){.form-section__grid{grid-template-columns:1fr}.form-section--health{padding:20px 14px 12px}}
+@media(prefers-reduced-motion:reduce){
+  .bg .glow,.bg .dot,.bg .ico,.bg .ico svg,.bg .ring,.bg .beat .p,.ecg .pulse{animation:none}
+  .bg .ring{display:none}
+  .ecg .pulse{stroke-dasharray:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="glow g1"></span><span class="glow g2"></span>
+  <span class="dot" style="left:8%;width:14px;height:14px;--d:48s"></span>
+  <span class="dot" style="left:24%;width:22px;height:22px;--d:62s;--w:-20s;background:var(--amber)"></span>
+  <span class="dot" style="left:43%;width:10px;height:10px;--d:54s;--w:-8s"></span>
+  <span class="dot" style="left:58%;width:18px;height:18px;--d:70s;--w:-35s"></span>
+  <span class="dot" style="left:76%;width:12px;height:12px;--d:50s;--w:-14s;background:var(--amber)"></span>
+  <span class="dot" style="left:91%;width:20px;height:20px;--d:66s;--w:-42s"></span>
+  <span class="glow g3"></span>
+
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><g transform="rotate(-35 12 12)"><rect x="2" y="8" width="20" height="8" rx="4"/><path d="M12 8v8"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12h6M12 9v6"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+  </defs></svg>
+
+  <svg class="beat" viewBox="0 0 1200 110" preserveAspectRatio="none">
+    <path class="t" pathLength="100" d="M0 55h180l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h160"/>
+    <path class="p" pathLength="100" d="M0 55h180l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h160"/>
+  </svg>
+
+  <span class="ring"></span><span class="ring" style="--w:-3.3s"></span><span class="ring" style="--w:-6.6s"></span>
+
+  <span class="ico" style="left:4%;--s:54px;--d:72s;--w:-10s"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span>
+  <span class="ico" style="left:15%;--s:38px;--d:58s;--w:-34s"><svg viewBox="0 0 24 24"><use href="#i-pill"/></svg></span>
+  <span class="ico" style="left:29%;--s:62px;--d:80s;--w:-52s"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+  <span class="ico" style="left:46%;--s:42px;--d:64s;--w:-22s"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg></span>
+  <span class="ico" style="left:60%;--s:56px;--d:76s;--w:-60s"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
+  <span class="ico" style="left:72%;--s:36px;--d:56s;--w:-16s"><svg viewBox="0 0 24 24"><use href="#i-cross"/></svg></span>
+  <span class="ico" style="left:84%;--s:58px;--d:84s;--w:-44s"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span>
+  <span class="ico" style="left:94%;--s:40px;--d:62s;--w:-28s"><svg viewBox="0 0 24 24"><use href="#i-pill"/></svg></span>
+</div>
+
+<div class="page">
+  <aside class="side">
+    <a class="brand" href="index.html">
+      <i><svg viewBox="0 0 24 24" fill="#0D3B7A"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></i>MediQueue
+    </a>
+
+    <div class="pitch">
+      <h1>Skip the line outside the clinic.</h1>
+      <p>Create an account once, then book a visit to your barangay health station in a few taps.</p>
+      <svg class="ecg" viewBox="0 0 320 36" preserveAspectRatio="none" aria-hidden="true">
+        <path class="track" d="M0 18h96l10-14 14 28 12-24 8 10h180"/>
+        <path class="pulse" pathLength="100" d="M0 18h96l10-14 14 28 12-24 8 10h180"/>
+      </svg>
+      <ol class="steps">
+        <li><b>1</b>Register with your barangay details and ID.</li>
+        <li><b>2</b>Choose a health station and service.</li>
+        <li><b>3</b>Get a queue number and come when it's your turn.</li>
+      </ol>
+    </div>
+
+    <div>
+      <div class="ticket" aria-hidden="true">
+        <small>Barangay Health Station</small>
+        <strong>Your queue number</strong>
+        <span class="no">07</span>
+        <small>Now serving 04, about 15 min</small>
+      </div>
+      <p class="legal">An example of the ticket you will get after booking.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <div class="top">
+        <h2>Create your account</h2>
+        <p>Fields marked with <span class="req">*</span> are required.</p>
+      </div>
+
+      <div class="progress" aria-live="polite">
+        <div class="track"><span id="progressBar"></span></div>
+        <div id="progressSteps"></div>
+        <small id="progressText">0 of 0 required fields done</small>
+      </div>
+
+      <form id="registerForm" novalidate autocomplete="on">
+        <div id="fields"></div>
+
+        <div class="captcha">
+          <label for="captchaInput">Type the characters you see <span class="req">*</span></label>
+          <div class="row">
+            <img id="captchaImg" src="php/captcha.php" alt="CAPTCHA image" width="160" height="48">
+            <button type="button" id="refreshCaptcha">New image</button>
+          </div>
+          <input id="captchaInput" name="captcha" autocomplete="off" placeholder="Enter the code">
+          <p class="field-error" id="e-captcha"></p>
+        </div>
+
+        <label class="consent" for="consent">
+          <input id="consent" name="consent" type="checkbox">
+          <span>I have read the <a href="privacy.html" target="_blank">Privacy Notice</a> and agree to the collection and processing of my personal and health information by the clinic, in line with the Data Privacy Act of 2012.</span>
+        </label>
+        <p id="e-consent"></p>
+
+        <p id="error" hidden role="alert"></p>
+
+        <button class="submit" type="submit">Create account</button>
+        <p class="login">Already have an account? <a href="login.html">Log in</a></p>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/register.js"></script>
+<script>
+/* Placeholders only (look and guidance). Validation lives in register.js and is untouched. */
+(function(){
+  var P = {
+    firstName:'e.g. Juan', middleName:'e.g. Santos', familyName:'e.g. Dela Cruz',
+    age:'Filled in from your birthdate',
+    purok:'e.g. Purok 3 or Rizal Street', barangay:'e.g. Poblacion', city:'e.g. Magallanes',
+    province:'e.g. Agusan del Norte', country:'e.g. Philippines', zip:'4 digits',
+    username:'6 to 20 letters and numbers', regPassword:'At least 8 characters',
+    confirmPassword:'Type the same password again',
+    a1:'Your answer (letters and numbers)', a2:'Your answer (letters and numbers)', a3:'Your answer (letters and numbers)'
+  };
+  Object.keys(P).forEach(function(id){
+    var el = document.getElementById(id);
+    if (el && !el.getAttribute('placeholder')) el.setAttribute('placeholder', P[id]);
+  });
+  var b = document.getElementById('bloodType');
+  if (b && b.options[0] && !b.options[0].value) b.options[0].textContent = 'Select your blood type';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/* Paste at the END of css/extra.css */
+.bk{margin:14px 0;display:grid;gap:12px}
+.bk-mode{display:flex;gap:6px;background:rgba(127,127,127,.14);padding:4px;border-radius:12px}
+.bk-mode button{flex:1;border:0;background:transparent;padding:10px 8px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;color:inherit}
+.bk-mode button.on{background:#fff;color:#0b4a7a;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.bk-f{display:grid;gap:6px;font-weight:600;font-size:.9rem}
+.bk-f select,.bk-f input{font:inherit;font-weight:400;padding:11px 12px;border:1.5px solid rgba(127,127,127,.4);border-radius:10px;background:transparent;color:inherit}
+.bk-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slot{font:inherit;font-weight:600;padding:10px 6px;border:1.5px solid rgba(127,127,127,.4);border-radius:10px;background:transparent;color:inherit;cursor:pointer}
+.slot small{display:block;font-weight:400;opacity:.7;font-size:.72rem}
+.slot.on{border-color:#0b4a7a;background:#dcebfa;color:#0b4a7a}
+.slot:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.bk-note{margin:0;font-size:.88rem;opacity:.8}
+#hint.warn{color:#9b1c1c;font-weight:700;background:#fdecec;padding:10px 12px;border-radius:10px}
+.pill.booked{background:#e8e4fa;color:#3b2f8f}
+.pill.checked_in{background:#dff3e4;color:#1d6b3a}
+.pill.in_progress{background:#dcebfa;color:#0b4a7a}
+.pill.no_show{background:#fdecec;color:#9b1c1c}
+.tk .meta-line{font-size:.82rem;opacity:.75}
+/* fit times like "9:30 AM" in your ticket design */
+.live .num.time{font-size:clamp(44px,7vw,64px);letter-spacing:-.03em;margin-top:14px}
+.tk{grid-template-columns:96px 1fr}
+.tk .stub{font-size:20px;text-align:center;line-height:1.15;padding:6px}
+.tk .why{overflow-wrap:anywhere}

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediQueue - Log in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Self-contained: does not load css/style.css or css/extra.css, so register, forgot and change-password are untouched. */
+  :root{
+    --green:#1565C0; --deep:#0D3B7A; --ink:#0F2A4A; --muted:#5A6B7B;
+    --amber:#26A69A; --paper:#F2F8FB; --surface:#FFFFFF; --line:#D3E1EA; --mint:#E8F5F9;
+    --rust:#A63F2A; --rust-soft:#F8E6E1; --ok-soft:#E3F1E8;
+    --head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+    --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;font-family:var(--body);font-size:1rem;line-height:1.55;color:var(--ink);background:var(--paper);min-height:100vh}
+  h1,h2,p{margin:0}
+  a{color:var(--green)}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+
+  /* Animated background (same family as the home page) */
+  .lg-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#F2F8FB 0%,#E6F3F7 100%)}
+  .lg-blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.6}
+  .lg-b1{width:480px;height:480px;background:#BFE0EE;top:-140px;right:-100px;animation:lg-a 24s ease-in-out infinite alternate}
+  .lg-b2{width:420px;height:420px;background:#C5ECE8;bottom:-160px;left:-120px;animation:lg-b 28s ease-in-out infinite alternate}
+  .lg-dot{position:absolute;bottom:-60px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c,#1565C0);opacity:.12;animation:lg-rise var(--d) linear infinite;animation-delay:var(--y)}
+  .lg-ring{position:absolute;left:72%;top:46%;width:560px;height:560px;margin:-280px 0 0 -280px;border:2px solid #1565C0;border-radius:50%;opacity:0;animation:lg-ring 9s ease-out infinite}
+  .lg-ring:nth-of-type(2){animation-delay:3s}
+  .lg-ring:nth-of-type(3){animation-delay:6s}
+  @keyframes lg-ring{0%{transform:scale(.25);opacity:.22}100%{transform:scale(1.35);opacity:0}}
+  .lg-ecg{display:block;width:100%;height:56px;margin-top:30px}
+  .lg-ecg path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .lg-ecg .base{stroke:#1565C0;stroke-opacity:.12;stroke-width:2}
+  .lg-ecg .beat{stroke:#1565C0;stroke-opacity:.5;stroke-width:3;stroke-dasharray:90 910;animation:lg-beat 7s linear infinite}
+  @keyframes lg-a{to{transform:translate(-120px,90px) scale(1.12)}}
+  @keyframes lg-b{to{transform:translate(140px,-80px) scale(1.1)}}
+  @keyframes lg-rise{from{transform:translateY(0)}to{transform:translateY(-115vh)}}
+  @keyframes lg-beat{from{stroke-dashoffset:90}to{stroke-dashoffset:-910}}
+
+  /* Layout */
+  .lg-split{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+  .lg-left{display:flex;flex-direction:column;justify-content:space-between;padding:40px clamp(32px,6vw,88px)}
+  .lg-brand{display:inline-flex;align-items:center;gap:10px;font:800 1.5rem var(--head);color:var(--deep);text-decoration:none;letter-spacing:-.01em}
+  .lg-pitch{max-width:760px;padding:40px 0}
+  .lg-pitch h2{font:800 clamp(2.2rem,3.8vw,3.4rem)/1.05 var(--head);letter-spacing:-.03em;color:var(--deep);max-width:14ch}
+  .lg-pitch > p{margin-top:16px;max-width:44ch;font-size:1.1rem;color:var(--muted)}
+  .lg-ticket{flex:0 0 auto;width:300px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -22px rgba(13,59,122,.4);overflow:hidden;transform:rotate(-2deg)}
+  .lg-ticket::before{content:"";display:block;height:8px;background:var(--amber)}
+  .lg-t-top{padding:20px 24px 16px}
+  .lg-t-place{font-size:.92rem;font-weight:600;color:var(--muted)}
+  .lg-t-num{margin-top:6px;font:800 4.5rem/1 var(--head);letter-spacing:-.04em;color:var(--green)}
+  .lg-t-perf{position:relative;margin:0 16px;border-top:2px dashed var(--line)}
+  .lg-t-perf::before,.lg-t-perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#EAF3F8;border:1px solid var(--line)}
+  .lg-t-perf::before{left:-27px}
+  .lg-t-perf::after{right:-27px}
+  .lg-t-note{padding:14px 24px 20px;font-weight:600;color:var(--ink)}
+  .lg-sample{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .lg-row{margin-top:8px;display:flex;align-items:flex-end;flex-wrap:wrap;gap:30px}
+  .lg-board{flex:1 1 260px;max-width:340px;padding:18px 22px 8px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -26px rgba(13,59,122,.35);transform:rotate(1.5deg)}
+  .lg-b-title{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:2px solid var(--amber);font:700 1.05rem var(--head);color:var(--deep)}
+  .lg-live{width:9px;height:9px;border-radius:50%;background:var(--green);animation:lg-pulse 2s infinite}
+  .lg-b-list{list-style:none;margin:0;padding:0}
+  .lg-b-list li{display:grid;grid-template-columns:auto 1fr auto;column-gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .lg-b-list li:first-child{border-top:0}
+  .lg-ico{grid-row:1 / span 2;grid-column:1;width:40px;height:40px;border-radius:12px;background:var(--mint);border:1px solid #D3E6EE;display:grid;place-items:center}
+  .lg-ico svg{width:22px;height:22px;fill:none;stroke:var(--green);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .lg-b-list .n{grid-column:2;font-weight:600;color:var(--ink)}
+  .lg-b-list strong{grid-row:1 / span 2;grid-column:3;align-self:center;font:800 1.6rem var(--head);letter-spacing:-.02em;color:var(--green)}
+  .lg-b-list small{grid-column:2;font-size:.82rem;color:var(--muted)}
+  @keyframes lg-pulse{0%{box-shadow:0 0 0 0 rgba(21,101,192,.45)}70%,100%{box-shadow:0 0 0 9px rgba(21,101,192,0)}}
+  .lg-foot{font-size:.88rem;color:var(--muted)}
+  .lg-right{display:flex;align-items:center;justify-content:center;padding:32px clamp(24px,5vw,72px)}
+  .lg-card{position:relative;z-index:1}
+  .lg-head{display:flex;align-items:center;gap:16px}
+  .lg-badge{width:48px;height:48px;flex:none;border-radius:16px;background:var(--mint);border:1px solid #D3E6EE;display:grid;place-items:center}
+  .lg-badge svg{width:28px;height:28px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* Log-in steps. The second step lights up by itself when the code form appears (no script needed). */
+  .lg-steps{display:flex;gap:10px;margin-top:18px;counter-reset:s}
+  .lg-steps li{flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:.9rem;font-weight:600;color:var(--muted);counter-increment:s}
+  .lg-steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--deep);font:800 .8rem var(--head)}
+  .lg-steps li:first-child,.lg-card:has(#otpStep:not([hidden])) .lg-steps li:last-child{border-color:var(--green);background:var(--mint);color:var(--deep)}
+  .lg-steps li:first-child::before,.lg-card:has(#otpStep:not([hidden])) .lg-steps li:last-child::before{background:var(--amber)}
+  .lg-card:has(#otpStep:not([hidden])) .lg-steps li:first-child{border-color:var(--line);background:transparent;color:var(--muted)}
+  .lg-card:has(#otpStep:not([hidden])) .lg-steps li:first-child::before{content:"\2713";background:var(--green);color:#fff}
+
+  /* Field icons */
+  .lg-card input.lg-in{padding-left:46px !important;background-repeat:no-repeat !important;background-position:15px center !important;background-size:20px !important}
+  .lg-card input.lg-in-mail{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235A8FB5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m4 7 8 6 8-6'/%3E%3C/svg%3E") !important}
+  .lg-card input.lg-in-lock{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235A8FB5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2.5'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") !important}
+  /* Keep browser autofill from turning the fields blue */
+  .lg-card input:-webkit-autofill,.lg-card input:-webkit-autofill:focus{transition:background-color 600000s 0s,color 600000s 0s;-webkit-text-fill-color:var(--ink)}
+
+  /* Captcha grouped as one security check */
+  .lg-capbox{margin-top:22px;padding:18px;background:var(--mint);border:1px solid #D3E6EE;border-radius:16px}
+  .lg-capbox label:first-child{margin-top:0}
+  .lg-capbox input[type=text]{background:#fff}
+
+  .lg-privacy{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:12px;background:#FBF6EA;border:1px solid #F3E2B8;font-size:.85rem;color:#6B5A2E}
+  .lg-privacy svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:#B07F12;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .lg-mark{width:34px;height:34px;border-radius:10px;background:var(--amber);display:grid;place-items:center}
+  .lg-mark svg{width:20px;height:20px;fill:var(--deep)}
+  .lg-card{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px;box-shadow:0 24px 50px -28px rgba(13,59,122,.4)}
+  .lg-card h1{font:800 2rem/1.1 var(--head);letter-spacing:-.02em;color:var(--deep)}
+  .lg-sub{margin-top:8px;color:var(--muted)}
+
+  /* Messages */
+  .lg-alert{margin-top:20px;padding:12px 14px;border-radius:12px;font-size:.95rem;font-weight:500}
+  .lg-bad{color:var(--rust);background:var(--rust-soft)}
+  .lg-good{color:var(--deep);background:var(--ok-soft)}
+
+  /* Login attempt indicator */
+  .lg-attempts{margin-top:20px;padding:12px 14px;border-radius:12px;background:var(--mint);border:1px solid #D3E6EE;color:var(--deep);font-size:.92rem;font-weight:600}
+  .lg-attempts.warn{background:#FFF4E0;border-color:#F3DDB0;color:#8A5A00}
+  .lg-attempts.locked{background:var(--rust-soft);border-color:#EBC3B9;color:var(--rust)}
+  .lg-att-dots{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .lg-att-dots span{width:14px;height:14px;border-radius:50%;background:#C9D9EE;transition:background .2s}
+  .lg-att-dots span.used{background:var(--rust)}
+  .lg-att-bar{height:6px;margin-top:10px;border-radius:99px;background:rgba(166,63,42,.15);overflow:hidden}
+  .lg-att-bar i{display:block;height:100%;width:100%;background:var(--rust);transform-origin:left;transition:transform 1s linear}
+
+  /* Fields */
+  .lg-card label{display:block;margin:20px 0 6px;font-size:.92rem;font-weight:600;color:var(--ink)}
+  .lg-card input[type=email],.lg-card input[type=password],.lg-card input[type=text]{
+    width:100%;min-height:50px;padding:0 16px;font:inherit;font-size:1rem;color:var(--ink);background:#fff;
+    border:1.5px solid var(--line);border-radius:12px;transition:border-color .15s,box-shadow .15s}
+  .lg-card input::placeholder{color:#8A9DAE}
+  .lg-card input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(21,101,192,.14)}
+  .lg-pw{position:relative}
+  .lg-pw input{padding-right:78px !important}
+  .toggle-pw{position:absolute;top:6px;right:6px;bottom:6px;padding:0 14px;font:inherit;font-size:.88rem;font-weight:600;color:var(--green);background:transparent;border:0;border-radius:8px;cursor:pointer}
+  .toggle-pw:hover{background:var(--mint)}
+  .field-error{margin-top:6px;font-size:.88rem;font-weight:600;color:var(--rust)}
+  .field-error:empty{display:none}
+
+  /* Captcha */
+  .lg-cap{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .captcha-img{display:block;max-width:100%;height:auto;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+  .lg-btn-quiet{min-height:44px;padding:0 18px;font:700 .95rem var(--head);color:var(--deep);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+  .lg-btn-quiet:hover{border-color:var(--green)}
+
+  /* Buttons */
+  .lg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:24px;font:700 1.05rem var(--head);color:#fff;background:var(--green);border:0;border-radius:14px;cursor:pointer;transition:background .15s}
+  .lg-btn:hover{background:var(--deep)}
+  .lg-btn:disabled{background:#9DB4C8;cursor:not-allowed}
+  .lg-linkbtn{padding:6px 0;font:inherit;font-weight:600;color:var(--green);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .lg-linkbtn:disabled{color:var(--muted);text-decoration:none;cursor:not-allowed}
+  .lg-resend{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .lg-muted{font-size:.9rem;color:var(--muted)}
+
+  /* One-time code */
+  .lg-code{font-family:var(--head) !important;font-size:1.7rem !important;font-weight:700;letter-spacing:.5em;text-align:center;padding-left:.5em !important}
+
+  /* Links under the form (auth.js adds "Forgot Password?" here) */
+  .switch{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);text-align:center;font-size:.95rem;color:var(--muted)}
+  .switch a{font-weight:700;text-underline-offset:3px}
+  .forgot-link{white-space:nowrap}
+
+  @media (max-width:900px){
+    .lg-split{grid-template-columns:1fr}
+    .lg-left{padding:24px 20px 0}
+    .lg-pitch,.lg-foot{display:none}
+    .lg-right{align-items:flex-start;padding:20px 14px 40px;background:transparent;border:0}
+    .lg-ring{left:50%;top:58%}
+    .lg-card{max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px 26px 26px;box-shadow:0 24px 50px -28px rgba(13,59,122,.4)}
+  }
+  @media (max-width:480px){
+    .lg-card{padding:26px 20px 22px;border-radius:20px}
+    .lg-card h1{font-size:1.75rem}
+    .lg-btn-quiet{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .lg-blob{animation:none}
+    .lg-dot,.lg-ring{display:none}
+    .lg-live{animation:none}
+    .lg-ecg .beat{animation:none;stroke-dasharray:none;stroke-opacity:.25}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="lg-bg" aria-hidden="true">
+  <span class="lg-blob lg-b1"></span><span class="lg-blob lg-b2"></span>
+  <span class="lg-ring"></span><span class="lg-ring"></span><span class="lg-ring"></span>
+  <span class="lg-dot" style="--x:6%;--s:14px;--d:46s;--y:-8s"></span>
+  <span class="lg-dot" style="--x:19%;--s:26px;--d:62s;--y:-40s;--c:#26A69A"></span>
+  <span class="lg-dot" style="--x:33%;--s:10px;--d:38s;--y:-22s"></span>
+  <span class="lg-dot" style="--x:58%;--s:20px;--d:54s;--y:-3s"></span>
+  <span class="lg-dot" style="--x:70%;--s:12px;--d:44s;--y:-30s;--c:#26A69A"></span>
+  <span class="lg-dot" style="--x:82%;--s:28px;--d:68s;--y:-50s"></span>
+  <span class="lg-dot" style="--x:93%;--s:11px;--d:40s;--y:-26s"></span>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M12 12.5v4M10 14.5h4"/></symbol></defs></svg>
+
+<div class="lg-split">
+  <section class="lg-left">
+    <a class="lg-brand" href="index.html" aria-label="MediQueue home">
+      <span class="lg-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span>
+      MediQueue
+    </a>
+    <div class="lg-pitch">
+      <h2>Get a number before you go.</h2>
+      <p>Book your visit to the barangay health station and see how many people are ahead of you.</p>
+      <svg class="lg-ecg" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="base" pathLength="1000" d="M0 60H300L330 60L350 20L380 100L405 40L425 60H700L730 60L750 20L780 100L805 40L825 60H1100L1130 60L1150 20L1180 100L1205 40L1225 60H1440"/>
+        <path class="beat" pathLength="1000" d="M0 60H300L330 60L350 20L380 100L405 40L425 60H700L730 60L750 20L780 100L805 40L825 60H1100L1130 60L1150 20L1180 100L1205 40L1225 60H1440"/>
+      </svg>
+      <div class="lg-row">
+        <div class="lg-ticket" role="img" aria-label="Example queue ticket: number 12 at Barangay Poblacion, 4 people ahead">
+          <div class="lg-t-top">
+            <p class="lg-t-place">Barangay Poblacion</p>
+            <p class="lg-t-num">12</p>
+          </div>
+          <div class="lg-t-perf"></div>
+          <p class="lg-t-note">4 people ahead of you</p>
+        </div>
+        <div class="lg-board" role="img" aria-label="Example station board showing the number now being served at four barangay health stations">
+          <p class="lg-b-title"><span class="lg-live"></span>Now serving</p>
+          <ul class="lg-b-list">
+            <li><span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-clinic"/></svg></span><span class="n">Barangay Buhang</span><strong>04</strong><small>3 waiting</small></li>
+            <li><span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-clinic"/></svg></span><span class="n">Barangay Dahican</span><strong>07</strong><small>No one waiting</small></li>
+            <li><span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-clinic"/></svg></span><span class="n">Barangay Marcos</span><strong>15</strong><small>2 waiting</small></li>
+            <li><span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-clinic"/></svg></span><span class="n">Barangay Lawaan</span><strong>21</strong><small>5 waiting</small></li>
+          </ul>
+        </div>
+      </div>
+      <p class="lg-sample">Examples of what you will see after booking.</p>
+    </div>
+    <p class="lg-foot">&copy; 2026 MediQueue &middot; Magallanes, Agusan del Norte</p>
+  </section>
+
+  <main class="lg-right"><div class="lg-card">
+    <div class="lg-head">
+      <div class="lg-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 9v6M9 12h6"/></svg></div>
+      <h1>Welcome back</h1>
+    </div>
+    <p class="lg-sub">Log in to book a visit or check your place in the queue.</p>
+    <ol class="lg-steps" aria-label="Log in steps"><li>Log in</li><li>Verify code</li></ol>
+    <p class="lg-alert lg-bad" id="error" role="alert" hidden></p>
+    <p class="lg-alert lg-good" id="ok" role="status" hidden></p>
+
+    <!-- Login attempt indicator: shows failed attempts, attempts left, and the lockout countdown -->
+    <div class="lg-attempts" id="attemptBox" role="status" aria-live="polite" hidden>
+      <div class="lg-att-dots" id="attemptDots"></div>
+      <p id="attemptText"></p>
+      <div class="lg-att-bar" id="attemptBar" hidden><i id="attemptBarFill"></i></div>
+    </div>
+
+    <!-- Step 1: email + password -->
+    <form id="loginForm" novalidate>
+      <label for="email">Email</label>
+      <input type="email" class="lg-in lg-in-mail" id="email" name="email" placeholder="juan@email.com" autocomplete="email" required autofocus>
+
+      <label for="password">Password</label>
+      <div class="lg-pw">
+        <input type="password" class="lg-in lg-in-lock" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+        <button type="button" class="toggle-pw" aria-controls="password" aria-label="Show password">Show</button>
+      </div>
+
+      <div class="lg-capbox">
+      <label>Are you human?</label>
+      <div class="lg-cap">
+        <img id="captchaImg" src="php/captcha.php" alt="CAPTCHA" class="captcha-img" width="220" height="70">
+        <button type="button" class="lg-btn-quiet" id="refreshCaptcha" aria-label="Refresh CAPTCHA">Refresh</button>
+      </div>
+      <label for="captchaInput">Enter the characters</label>
+      <input type="text" id="captchaInput" name="captcha" autocomplete="off" autocapitalize="off" required>
+      <p class="field-error" id="e-captcha"></p>
+      </div>
+
+      <button type="submit" class="lg-btn" id="loginBtn">Log in</button>
+    </form>
+
+    <!-- Step 2: OTP -->
+    <div id="otpStep" hidden>
+      <p class="lg-sub" id="otpSub">We sent a 6-digit code to your email.</p>
+      <form id="otpForm" novalidate>
+        <label for="otpCode">Verification code</label>
+        <input type="text" class="lg-code" id="otpCode" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required autofocus>
+        <p class="field-error" id="e-otpCode"></p>
+        <button type="submit" class="lg-btn" id="otpBtn">Verify and log in</button>
+        <div class="lg-resend">
+          <button type="button" class="lg-linkbtn" id="resendBtn">Resend code</button>
+          <span id="resendTimer" class="lg-muted"></span>
+        </div>
+      </form>
+    </div>
+
+    <p class="switch">New here? <a href="register.html">Create an account</a></p>
+    <p class="lg-privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Your information is kept private and used only for your health visits, in line with the Data Privacy Act of 2012.</p>
+  </div></main>
+</div>
+
+<!-- Login attempt indicator. Loaded BEFORE common.js/auth.js so it can read the login.php response.
+     Rules: every 3 failed attempts locks the form: 3 -> 15s, 6 -> 30s, 9 or more -> 60s. -->
+<script>
+(() => {
+  const EVERY = 3;
+  const lockSecs = n => n >= 9 ? 60 : n >= 6 ? 30 : 15;
+  const $ = id => document.getElementById(id);
+  let timer = null, lastFailed = 0;
+
+  function setFormLocked(off) {
+    document.querySelectorAll('#loginForm input, #loginForm button').forEach(el => { el.disabled = off; });
+  }
+
+  function dots(used) {
+    $('attemptDots').innerHTML = Array.from({ length: EVERY }, (_, i) =>
+      `<span class="${i < used ? 'used' : ''}"></span>`).join('');
+  }
+
+  // failed = total failed attempts so far, secondsLeft = remaining lockout (0 = not locked)
+  window.showAttempts = function (failed, secondsLeft = 0, totalLock = 0) {
+    const box = $('attemptBox'), text = $('attemptText'), bar = $('attemptBar'), fill = $('attemptBarFill');
+    clearInterval(timer);
+    lastFailed = failed;
+    if (failed <= 0 && secondsLeft <= 0) { box.hidden = true; setFormLocked(false); return; }
+    box.hidden = false;
+
+    if (secondsLeft > 0) {
+      const total = totalLock || lockSecs(failed);
+      let s = secondsLeft;
+      box.className = 'lg-attempts locked';
+      dots(EVERY);
+      bar.hidden = false;
+      const tick = () => {
+        text.textContent = `Too many failed attempts (${failed}). Try again in ${s} second${s === 1 ? '' : 's'}.`;
+        fill.style.transform = `scaleX(${Math.max(0, s / total)})`;
+        setFormLocked(true);
+        if (s <= 0) { clearInterval(timer); setFormLocked(false); bar.hidden = true; window.showAttempts(failed, 0); return; }
+        s--;
+      };
+      tick();
+      timer = setInterval(tick, 1000);
+      return;
+    }
+
+    bar.hidden = true;
+    setFormLocked(false);
+    const inRound = failed % EVERY;
+    const left = EVERY - inRound;
+    dots(inRound);
+    box.className = 'lg-attempts' + (left === 1 ? ' warn' : '');
+    text.textContent = left === 1
+      ? `Careful: you only have 1 attempt left. After that, you will be locked out for ${lockSecs(failed + left)} seconds.`
+      : `You only have ${left} attempts left. After that, you will be locked out for ${lockSecs(failed + left)} seconds.`;
+  };
+
+  // Read the login.php response without touching auth.js.
+  // login.php already returns: failures (failed count), locked (true when locked), seconds (lockout length), tier.
+  const realFetch = window.fetch;
+  window.fetch = async function (...args) {
+    const res = await realFetch.apply(this, args);
+    try {
+      const url = String((args[0] && args[0].url) || args[0] || '');
+      if (/login\.php/i.test(url)) {
+        res.clone().json().then(d => {
+          if (!d) return;
+          if (d.locked) {
+            // Locked: use the server's countdown. If "failures" is missing, estimate it from the tier.
+            const secs = +d.seconds || 0;
+            const failed = 'failures' in d ? +d.failures : (+d.tier || 1) * EVERY;
+            window.showAttempts(failed, secs, secs);
+          } else if ('failures' in d) {
+            window.showAttempts(+d.failures || 0, 0);       // wrong password, not locked yet
+          } else if (d.success || d.needsVerify) {
+            window.showAttempts(0, 0);                      // correct password: hide the box
+          }
+        }).catch(() => {});
+      }
+    } catch (e) {}
+    return res;
+  };
+})();
+</script>
+
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

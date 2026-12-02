@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/extra.css">
+<title>MediQueue - Forgot Password</title></head>
+<body>
+<div class="auth">
+  <aside class="auth-aside">
+    <a class="brand" href="login.html"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span> MediQueue</a>
+    <div class="pitch"><h2>Recover your account.</h2>
+      <p>Answer one of your security questions and enter the code sent to your email to set a new password.</p></div>
+    <div class="ticket" aria-hidden="true"><p class="station">Account Recovery</p><p class="num">00</p>
+      <div class="tear"></div><p class="note">Password reset in progress</p></div>
+  </aside>
+  <main class="auth-main"><div class="auth-form">
+    <h1>Forgot password</h1>
+    <p class="sub">Verify your identity to reset your password.</p>
+    <p class="alert bad" id="error" role="alert" hidden></p>
+    <p class="alert good" id="ok" role="status" hidden></p>
+
+    <!-- Step 1: username -->
+    <form id="step1Form" novalidate>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required autofocus>
+      <label class="captcha-label" for="captchaInput">Are you human?</label>
+      <div class="captcha-row">
+        <img id="captchaImg" src="php/captcha.php" alt="CAPTCHA" class="captcha-img" width="220" height="70">
+        <button type="button" class="btn btn-ghost" id="refreshCaptcha" aria-label="Refresh CAPTCHA">Refresh</button>
+      </div>
+      <label for="captchaInput">Enter the characters</label>
+      <input type="text" id="captchaInput" name="captcha" autocomplete="off" autocapitalize="off" required>
+      <p class="field-error" id="e-captcha"></p>
+      <button type="submit" class="btn" id="s1Btn">Continue</button>
+    </form>
+
+    <!-- Step 2: question + answer -->
+    <form id="step2Form" novalidate hidden>
+      <label for="qSelect">Choose the following question</label>
+      <select id="qSelect" required></select>
+      <label for="ans1">Your Answer</label>
+      <input type="text" id="ans1" autocomplete="off" required>
+      <label for="ans2">Re-enter Answer</label>
+      <input type="text" id="ans2" autocomplete="off" required>
+      <p class="field-error" id="e-ans"></p>
+      <button type="submit" class="btn" id="s2Btn">Verify answer</button>
+    </form>
+
+    <!-- Step 3: OTP -->
+    <form id="step3Form" novalidate hidden>
+      <p class="sub">We sent a reset code to your email.</p>
+      <label for="resetOtp">Reset code</label>
+      <input type="text" id="resetOtp" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+      <p class="field-error" id="e-otp"></p>
+      <button type="submit" class="btn" id="s3Btn">Verify code</button>
+    </form>
+
+    <p class="switch">Remember your password? <a href="login.html">Log in</a></p>
+  </div></main>
+</div>
+<script src="js/common.js"></script>
+<script src="js/forgot.js"></script>
+</body></html>

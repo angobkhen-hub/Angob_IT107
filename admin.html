@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediQueue - Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#0D3B7A;--g8:#1565C0;--g6:#26A69A;--mint:#E8F5F9;--ink:#0F2A4A;--muted:#5A6B7B;--line:#D3E1EA;--red:#A63F2A;--ok:#2F7A4D;
+  --head:"Bricolage Grotesque","Segoe UI",sans-serif;--body:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 var(--body);color:var(--ink);background:#F2F8FB;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--head);line-height:1.15}
+a{text-decoration:none}
+:focus-visible{outline:3px solid var(--g6);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* animated background */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(135deg,#F5FAFC,#E6F3F7 55%,#E8F4F8)}
+.bg .glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.bg .g1{width:520px;height:520px;left:-120px;top:-100px;background:rgba(21,101,192,.2);animation:d1 24s ease-in-out infinite alternate}
+.bg .g2{width:460px;height:460px;right:-100px;bottom:-120px;background:rgba(38,166,154,.28);animation:d2 28s ease-in-out infinite alternate}
+.bg .dot{position:absolute;bottom:-30px;border-radius:50%;opacity:.12;background:var(--g8);animation:rise var(--d,46s) linear infinite;animation-delay:var(--w,0s)}
+.bg .beat{position:absolute;left:0;bottom:8%;width:100%;height:110px}
+.bg .beat path{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bg .t{stroke:rgba(21,101,192,.10)}.bg .p{stroke:rgba(21,101,192,.32);stroke-dasharray:6 94;animation:sw 9s linear infinite}
+@keyframes d1{to{transform:translate(160px,120px) scale(1.15)}}
+@keyframes d2{to{transform:translate(-140px,-100px) scale(1.1)}}
+@keyframes rise{to{transform:translateY(-115vh)}}
+@keyframes sw{from{stroke-dashoffset:6}to{stroke-dashoffset:-94}}
+
+.wrap{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:0 40px 64px}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 0;pointer-events:none}
+header>*,nav>*{pointer-events:auto}
+.pillbox{background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 18px -10px rgba(13,59,122,.3)}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 18px 6px 6px;font:800 22px var(--head);color:var(--g9)}
+.brand i{width:36px;height:36px;border-radius:10px;background:var(--g6);display:grid;place-items:center}
+.brand svg{width:20px;height:20px;fill:var(--g9)}
+nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;pointer-events:none}
+nav>a{padding:9px 18px;font-weight:600;font-size:15px;color:var(--muted)}
+nav>a:hover{color:var(--g8)}
+nav>a.admin{background:var(--g8);color:#fff;border-color:var(--g8)}
+.who{display:flex;align-items:center;gap:10px;padding:5px 6px;font-size:14.5px;color:var(--muted)}
+.who .av{width:30px;height:30px;border-radius:50%;background:var(--g8);color:#fff;display:grid;place-items:center;font-weight:700}
+.who strong{color:var(--ink)}
+.who button{border:0;cursor:pointer;background:var(--mint);color:var(--g8);font-weight:700;padding:6px 14px;border-radius:999px}
+.who button:hover{background:#D3EAF2}
+
+.title{padding:26px 0 6px}
+.title h1{font-weight:800;font-size:clamp(34px,4.4vw,56px);letter-spacing:-.03em;color:var(--g9)}
+.title p{margin-top:6px;color:var(--muted);font-size:17px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0 24px}
+.stat{--c:var(--g8);background:#fff;border-radius:18px;padding:18px 20px;border-top:4px solid var(--c);box-shadow:0 20px 40px -26px rgba(13,59,122,.4),0 0 0 1px rgba(21,101,192,.05)}
+.stat.booked{--c:#5B9BD5}.stat.waiting{--c:#F59E0B}.stat.checked_in{--c:var(--g6)}.stat.done{--c:var(--ok)}.stat.no_show,.stat.cancelled{--c:var(--red)}
+.stat .big{font:800 36px/1 var(--head);letter-spacing:-.02em;color:var(--c)}
+.stat .label{font-size:14.5px;color:var(--muted);margin-top:6px;font-weight:600}
+.stat .bar{height:5px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+
+/* cards */
+.card{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 30px 70px -34px rgba(13,59,122,.38),0 0 0 1px rgba(21,101,192,.06)}
+.controls{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:18px 24px;margin-bottom:22px}
+.filter{display:grid;gap:5px;font-weight:600;font-size:14.5px}
+.filter select,.filter input,.fld input,.fld select{height:46px;padding:0 14px;border:1.5px solid #D6E4EC;border-radius:13px;background:#fff;font-weight:400}
+.filter select:focus,.filter input:focus,.fld input:focus,.fld select:focus{outline:0;border-color:var(--g8);box-shadow:0 0 0 4px rgba(21,101,192,.14)}
+.btn{height:46px;padding:0 24px;border:0;border-radius:13px;background:linear-gradient(180deg,var(--g8),#0F4C9A);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 10px 20px -10px rgba(13,59,122,.7)}
+.btn:hover{background:#0F4C9A}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--g8);border:1.5px solid #D6E4EC;box-shadow:none}
+.btn.ghost:hover{border-color:var(--g8)}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:22px 28px;background:linear-gradient(180deg,#E3F1F8,#fff)}
+.head h2,.head h3{font:800 23px var(--head);color:var(--g9);letter-spacing:-.01em}
+.head span{color:var(--muted);font-size:15px;font-weight:600;background:#fff;border:1px solid #D3E6EE;border-radius:999px;padding:2px 12px}
+#patientList{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{text-align:left;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:11px 20px;background:#F3F9FC;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+td{padding:14px 20px;border-bottom:1px solid #E8F0F5;vertical-align:middle}
+tr:hover td{background:#F7FBFD}
+td:first-child strong{font:800 19px var(--head);color:var(--g8)}
+.name{font-weight:700}.reason{color:var(--muted);font-size:14.5px}
+.code{font:700 13px var(--body);letter-spacing:.04em;color:var(--g9)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px}
+.t_waiting,.t_in_progress{background:#FDF1D6;color:#6b5210}
+.t_checked_in{background:#D9F1EE;color:#0F6B62}
+.t_done{background:#E3F1E8;color:var(--ok)}
+.t_no_show{background:#F8E6E1;color:var(--red)}
+.t_cancelled{background:#ECEFF2;color:#667}
+.t_booked{background:var(--mint);color:var(--g8)}
+.actions button{margin:2px 6px 2px 0;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13.5px;font-weight:700;cursor:pointer}
+.actions button:hover{border-color:var(--g8)}
+.actions .checkin{color:var(--g8)}.actions .checkin:hover{background:var(--mint)}
+.actions .call{background:var(--g8);border-color:var(--g8);color:#fff}.actions .call:hover{background:var(--g9)}
+.actions .done{color:var(--ok)}.actions .done:hover{background:#E3F1E8;border-color:var(--ok)}
+.actions .noshow,.actions .cancel{color:var(--red)}.actions .noshow:hover,.actions .cancel:hover{background:#F8E6E1;border-color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:34px 20px}
+
+.panel{margin-top:24px}
+.panel .body{padding:8px 28px 30px}
+.panel .body>p{color:var(--muted);margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.fld{display:grid;gap:6px}
+.fld label{font-size:14.5px;font-weight:600}
+.fld input,.fld select{width:100%}
+.flag{background:#FFF5F3;border-left:4px solid var(--red);padding:12px 16px;margin:10px 0;border-radius:0 12px 12px 0;font-size:14.5px;color:#6b2a22}
+footer{margin-top:36px;padding:22px 0;text-align:center;color:var(--muted);font-size:14px}
+.sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.sum{border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-left:5px solid var(--c)}
+.sum b{display:block;font:800 26px var(--head);color:var(--c)}.sum span{font-size:14px;color:var(--muted);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#secChart svg{width:100%;height:auto;display:block}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.types span{font-size:13px;background:var(--mint);color:var(--g9);border-radius:999px;padding:2px 10px}
+@media(max-width:700px){.wrap{padding:0 16px 40px}.who>span:nth-child(2){display:none}}
+@media(prefers-reduced-motion:reduce){.bg .glow,.bg .dot,.bg .p{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="glow g1"></span><span class="glow g2"></span>
+  <span class="dot" style="left:8%;width:14px;height:14px;--d:48s"></span>
+  <span class="dot" style="left:30%;width:20px;height:20px;--d:62s;--w:-20s;background:var(--g6)"></span>
+  <span class="dot" style="left:55%;width:10px;height:10px;--d:54s;--w:-8s"></span>
+  <span class="dot" style="left:78%;width:16px;height:16px;--d:70s;--w:-35s;background:var(--g6)"></span>
+  <svg class="beat" viewBox="0 0 1200 110" preserveAspectRatio="none">
+    <path class="t" pathLength="100" d="M0 55h180l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h160"/>
+    <path class="p" pathLength="100" d="M0 55h180l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h250l16-34 22 70 20-56 12 20h160"/>
+  </svg>
+</div>
+
+<div class="wrap">
+  <header>
+    <a class="brand pillbox" href="admin.html"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M8 2h4v6h6v4h-6v6H8v-6H2V8h6z"/></svg></i>MediQueue</a>
+    <nav>
+      <a class="pillbox" href="dashboard.html">Patient view</a>
+      <a class="pillbox admin" href="admin.html">Admin / Staff</a>
+      <div class="who pillbox" id="who" hidden>
+        <span class="av" id="adminAvatar">A</span>
+        <span>Signed in as <strong id="adminName"></strong></span>
+        <button type="button" id="adminLogout">Log out</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="title">
+    <h1>Queue control</h1>
+    <p>See who is waiting, call the next patient and register walk-ins.</p>
+  </div>
+
+  <section id="stats" class="stats"></section>
+
+  <section class="card panel" id="secPanel" style="margin:0 0 24px">
+    <div class="head"><h3>Security activity</h3><span>Last 7 days</span></div>
+    <div class="body"><div id="secBox" class="empty">Loading…</div></div>
+  </section>
+
+  <div class="card controls">
+    <div class="filter"><label for="stationFilter">Station</label>
+      <select id="stationFilter"><option value="">All stations</option></select></div>
+    <div class="filter"><label for="dateFilter">Date</label>
+      <input type="date" id="dateFilter"></div>
+    <button class="btn ghost" id="refreshBtn" type="button">Refresh</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><h2 id="queueTitle">Today’s queue</h2><span id="summary"></span></div>
+    <div id="patientList" class="empty">Loading…</div>
+  </section>
+
+  <section class="card panel">
+    <div class="head"><h3>Walk-in registration</h3></div>
+    <div class="body">
+      <p>Register a patient who arrived without booking. They must already have an account.</p>
+      <form id="walkInForm" novalidate>
+        <div class="grid">
+          <div class="fld">
+            <label>Patient ID number <span style="color:var(--red)">*</span> (e.g. 2023-0147)</label>
+            <input id="patientId" name="patient_id" type="text" pattern="\d{4}-\d{4}" required placeholder="xxxx-xxxx">
+          </div>
+          <div class="fld">
+            <label>Station <span style="color:var(--red)">*</span></label>
+            <select id="stationSelect" required></select>
+          </div>
+          <div class="fld">
+            <label>Service</label>
+            <select id="serviceSelect"></select>
+          </div>
+          <div class="fld" style="grid-column: span 2">
+            <label>Reason for visit <span style="color:var(--red)">*</span></label>
+            <input id="reason" name="reason" type="text" required placeholder="e.g. Fever and cough">
+          </div>
+        </div>
+        <button class="btn" type="submit" style="margin-top:20px">Register walk-in</button>
+        <p id="walkInMsg" style="margin-top:12px;font-size:14.5px;min-height:20px"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="card panel" id="flagsPanel">
+    <div class="head"><h3>Security flags</h3></div>
+    <div class="body"><div id="flags"></div></div>
+  </section>
+
+  <footer>&copy; 2026 MediQueue — Admin dashboard</footer>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = { booked:'Booked', checked_in:'Checked in', waiting:'Waiting', in_progress:'In progress', done:'Done', cancelled:'Cancelled', no_show:'No-show' };
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+let today = ymd(new Date());          // local date, not UTC
+let filtersReady = false;
+
+async function loadData(){
+  $('patientList').innerHTML = '<div class="empty">Loading…</div>';
+  const station = $('stationFilter').value;
+  const date = $('dateFilter').value || today;
+  const d = await api(`php/admin_data.php?station_id=${encodeURIComponent(station)}&date=${encodeURIComponent(date)}`);
+  if (d.status === 401) return location.replace('login.html');
+  if (d.status === 403) return location.replace('dashboard.html');   // not an admin
+  if (!d.success) {
+    $('patientList').innerHTML = `<div class="empty">${esc(d.error || 'Could not load data')}</div>`;
+    return;
+  }
+  today = d.today || today;
+  if (!filtersReady) {                 // fill the dropdowns once, not on every refresh
+    fillStations(d.stations || []);
+    fillServices(d.services || []);
+    filtersReady = true;
+  }
+  if (!$('dateFilter').value) $('dateFilter').value = today;   // never overwrite the date the admin picked
+  renderStats(d.stats);
+  renderPatients(d.patients);
+  renderFlags(d.flags || []);
+  const when = (($('dateFilter').value || today) === today) ? 'today' : 'on this date';
+  $('queueTitle').textContent = when === 'today' ? "Today's queue" : 'Queue for ' + $('dateFilter').value;
+  $('summary').textContent = `${(d.stats && d.stats.total) || 0} patients ${when} · ${(d.stats && d.stats.in_progress) || 0} in progress`;
+}
+
+function renderStats(s){
+  if (!s) return;
+  const order = [
+    { key: 'total', label: 'Total today' },
+    { key: 'booked', label: 'Booked' },
+    { key: 'waiting', label: 'Waiting' },
+    { key: 'checked_in', label: 'Checked in' },
+    { key: 'in_progress', label: 'In progress' },
+    { key: 'done', label: 'Done' },
+    { key: 'no_show', label: 'No-show' },
+    { key: 'cancelled', label: 'Cancelled' },
+  ];
+  const total = +s.total || 0;
+  $('stats').innerHTML = order.map(o => {
+    const n = +(s[o.key] || 0);
+    const pct = total ? Math.round(n / total * 100) : 0;
+    return `<div class="stat ${o.key}">
+      <div class="big">${n}</div>
+      <div class="label">${esc(o.label)}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }).join('');
+}
+
+function fillStations(list){
+  const f = $('stationFilter'), w = $('stationSelect');
+  list.forEach(st => {
+    const o1 = document.createElement('option'); o1.value = st.id; o1.textContent = st.name; f.appendChild(o1);
+    const o2 = document.createElement('option'); o2.value = st.id; o2.textContent = st.name; w.appendChild(o2);
+  });
+}
+
+function fillServices(list){
+  const sel = $('serviceSelect');
+  const def = document.createElement('option'); def.value = ''; def.textContent = '(none)'; def.selected = true; sel.appendChild(def);
+  list.forEach(sv => {
+    const o = document.createElement('option'); o.value = sv.id; o.textContent = sv.name; sel.appendChild(o);
+  });
+}
+
+function renderPatients(patients){
+  if (!patients || patients.length === 0){
+    $('patientList').innerHTML = '<div class="empty">No patients today.</div>';
+    return;
+  }
+  let html = '<table><thead><tr>' +
+    '<th>#</th><th>Name</th><th>Age</th><th>Station</th><th>Reason</th><th>Status</th><th>Code</th><th>Actions</th></tr></thead><tbody>';
+  patients.forEach(p => {
+    const age = p.age != null ? p.age : '--';
+    html += `<tr>
+      <td><strong>#${+p.queue_number}</strong></td>
+      <td><span class="name">${esc(p.full_name)}</span><br><span style="color:var(--muted);font-size:12.5px">${esc(p.mobile || '')}</span></td>
+      <td>${esc(age)}</td>
+      <td>${esc(p.station_name)}</td>
+      <td class="reason">${esc(p.reason)}</td>
+      <td><span class="tag t_${esc(p.status)}">${esc(LABELS[p.status] || p.status)}</span></td>
+      <td class="code">${esc(p.booking_code || '-')}</td>
+      <td class="actions">${actionButtons(p)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  $('patientList').innerHTML = html;
+}
+
+// One click handler for all action buttons (added once, so it never stacks up).
+$('patientList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-action]');
+  if (!b) return;
+  const act = b.dataset.action;
+  if (!confirm(`Are you sure you want to ${act.replace(/_/g, ' ')} this patient?`)) return;
+  b.disabled = true;
+  const d = await api('php/admin_action.php', { action: act, id: +b.dataset.id, station_id: b.dataset.station || $('stationFilter').value });
+  if (d.status === 401) return location.replace('login.html');
+  if (d.success) loadData();
+  else { b.disabled = false; alert(d.error || 'Could not complete action.'); }
+});
+
+function actionButtons(p){
+  const status = p.status;
+  let html = '';
+  if (status === 'booked' || status === 'waiting') {
+    html += `<button type="button" data-id="${+p.id}" data-action="check_in" class="checkin">Check in</button>`;
+  }
+  if (status === 'waiting' || status === 'checked_in') {
+    html += `<button type="button" data-id="${+p.id}" data-station="${+p.station_id}" data-action="call_next" class="call">Call next</button>`;
+  }
+  if (status === 'in_progress') html += `<button type="button" data-id="${+p.id}" data-action="mark_done" class="done">Mark done</button>`;
+  if (status === 'booked' || status === 'waiting' || status === 'checked_in') {
+    html += `<button type="button" data-id="${+p.id}" data-action="mark_no_show" class="noshow">No-show</button>`;
+    html += `<button type="button" data-id="${+p.id}" data-action="cancel" class="cancel">Cancel</button>`;
+  }
+  return html || '<span style="color:var(--muted)">—</span>';
+}
+
+function renderFlags(flags){
+  const el = $('flags');
+  if (!flags || flags.length === 0){
+    el.innerHTML = '<p class="empty">No recent security flags.</p>';
+    return;
+  }
+  el.innerHTML = flags.map(f => `
+    <div class="flag">
+      <strong>[${esc(f.severity)}] ${esc(f.pattern)}</strong> — ${esc(f.target)}<br>
+      <small>${esc(f.details || '')}</small>
+    </div>`).join('');
+}
+
+$('walkInForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  const msg = $('walkInMsg');
+  btn.disabled = true; msg.textContent = '';
+  const d = await api('php/admin_action.php', {
+    action: 'walk_in',
+    patient_id: $('patientId').value.trim(),
+    reason: $('reason').value.trim(),
+    station_id: $('stationSelect').value,
+    service_id: $('serviceSelect').value
+  });
+  btn.disabled = false;
+  if (d.emergency){
+    msg.textContent = d.message;
+    msg.style.color = '#b3342c';
+    return;
+  }
+  if (d.success){
+    msg.textContent = d.message;
+    msg.style.color = '#2f7a4d';
+    e.target.reset();
+    loadData();
+  } else {
+    msg.textContent = d.error || 'Failed.';
+    msg.style.color = '#b3342c';
+  }
+});
+
+$('stationFilter').addEventListener('change', loadData);
+$('dateFilter').addEventListener('change', loadData);
+$('refreshBtn').addEventListener('click', () => { loadData(); loadSecurity(); });
+
+$('adminLogout').addEventListener('click', async () => {
+  await api('php/logout.php', {});
+  location.replace('login.html');
+});
+
+const SEC = [
+  ['failed','Failed log-ins','#A63F2A'], ['lockout','Lockouts','#F59E0B'], ['ipblock','IP blocks','#7B4BC4'],
+  ['code','Wrong or expired codes','#26A69A'], ['register','New registrations','#1565C0'], ['login','Successful log-ins','#2F7A4D']
+];
+async function loadSecurity(){
+  const d = await api('php/admin_security.php');
+  if (!d.success){ $('secBox').innerHTML = `<div class="empty">${esc(d.error || 'Could not load security activity')}</div>`; return; }
+  const W = 760, H = 260, L = 38, R = 8, T = 14, B = 34, n = d.days.length;
+  const active = SEC.filter(([k]) => (d.series[k] || []).some(x => x > 0));
+  const all = SEC.flatMap(x => d.series[x[0]] || []);
+  const max = Math.max(4, ...all), top = Math.ceil(max / 4) * 4;
+  const slot = (W - L - R) / n, gap = slot * 0.18, bw = Math.max(4, (slot - gap * 2) / Math.max(active.length, 1));
+  const Y = v => T + (H - T - B) * (1 - v / top);
+  let g = '';
+  for (let k = 0; k <= 4; k++){
+    const v = top / 4 * k;
+    g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E1EBF1"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#5A6B7B">${v}</text>`;
+  }
+  d.days.forEach((day, i) => {
+    const lab = new Date(day + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    g += `<text x="${L + slot * i + slot / 2}" y="${H - 10}" text-anchor="middle" font-size="12" fill="#5A6B7B">${esc(lab)}</text>`;
+    active.forEach(([k, label, c], j) => {
+      const v = (d.series[k] || [])[i] || 0;
+      if (!v) return;
+      const x = L + slot * i + gap + bw * j, y = Y(v);
+      g += `<rect x="${x}" y="${y}" width="${bw - 2}" height="${Y(0) - y}" rx="3" fill="${c}"><title>${esc(label)}: ${v}</title></rect>`;
+      if (bw >= 14) g += `<text x="${x + (bw - 2) / 2}" y="${y - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${c}">${v}</text>`;
+    });
+  });
+  g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#B9CCD9"/>`;
+  const sum = SEC.map(([k, label, c]) => `<div class="sum" style="--c:${c}"><b>${(d.series[k] || []).reduce((a, b) => a + b, 0)}</b><span>${esc(label)}</span></div>`).join('');
+  const legend = SEC.map(([, label, c]) => `<span><i style="background:${c}"></i>${esc(label)}</span>`).join('');
+  const types = Object.entries(d.types || {}).map(([t, c]) => `<span>${esc(t)}: ${+c}</span>`).join('');
+  $('secBox').className = '';
+  $('secBox').innerHTML = `<div class="sumrow">${sum}</div><div id="secChart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Security activity over the last 7 days">${g}</svg></div><div class="legend">${legend}</div><p style="margin:16px 0 0;font-size:14px;color:var(--muted)">All events recorded in the last 7 days:</p><div class="types">${types || '<span>No events yet</span>'}</div>`;
+}
+
+// Who is signed in? Only admins stay on this page (the server also enforces this).
+api('php/session.php').then(s => {
+  if (!s.loggedIn) return location.replace('login.html');
+  if (s.role !== 'admin') return location.replace('dashboard.html');
+  const name = s.name || 'Admin';
+  $('adminName').textContent = name;
+  $('adminAvatar').textContent = name.trim()[0].toUpperCase();
+  $('who').hidden = false;
+  loadData();
+  loadSecurity();
+});
+</script>
+</body>
+</html>
