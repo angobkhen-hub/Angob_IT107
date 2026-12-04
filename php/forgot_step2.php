@@ -60,4 +60,4 @@ if (!$to || !sendOtp($to, 'reset', 'Password reset code', $otp['code'])) {
 }
 $_SESSION['reset_otp_id'] = (int) $otp['id'];
 logEvent('OTP_SENT', null, (string) $userId, 'reset');
-jsonOut(['success' => true]);
+jsonOut(['success' => true]);//lallaa

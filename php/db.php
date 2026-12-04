@@ -89,4 +89,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         logEvent('CSRF_REJECTED');
         jsonOut(['success' => false, 'error' => 'csrf'], 403);
     }
-}
+}//lalla

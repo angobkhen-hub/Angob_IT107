@@ -295,3 +295,4 @@ input.touched:invalid, select.touched:invalid { border-color: var(--rust); }
   .pulse { animation: none; }
   * { transition: none !important; }
 }
+/*hoo

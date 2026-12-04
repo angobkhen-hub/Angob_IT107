@@ -31,4 +31,4 @@ $_SESSION['change_pw_token'] = $token;
 $_SESSION['change_pw_user'] = $userId;
 unset($_SESSION['reset_user_id'], $_SESSION['reset_otp_id'], $_SESSION['reset_ident']);
 logEvent('RESET_OTP_VERIFIED', null, (string) $userId);
-jsonOut(['success' => true, 'token' => $token]);
+jsonOut(['success' => true, 'token' => $token]);//kakka

@@ -44,4 +44,4 @@ for ($i = 0; $i < $len; $i++) {
 header('Content-Type: image/png');
 header('Cache-Control: no-store');
 imagepng($im);
-imagedestroy($im);
+imagedestroy($im);//jall

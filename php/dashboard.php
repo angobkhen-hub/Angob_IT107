@@ -39,4 +39,4 @@ $c->execute([$today]);
 
 jsonOut(['success' => true, 'fullName' => $_SESSION['full_name'] ?? '', 'today' => $today, 'maxDays' => BOOK_DAYS_AHEAD,
          'stations' => $stations, 'services' => $services, 'counts' => $c->fetchAll(PDO::FETCH_KEY_PAIR),
-         'visits' => $visits, 'active' => $a, 'ahead' => $ahead, 'blockedUntil' => noShowBlockUntil($pdo, $userId, $now)]);
+         'visits' => $visits, 'active' => $a, 'ahead' => $ahead, 'blockedUntil' => noShowBlockUntil($pdo, $userId, $now)]);//kakka

@@ -37,4 +37,4 @@ if (basename($_SERVER['PHP_SELF']) === 'captcha_check.php') {
     $in = input();
     $r = checkCaptcha((string) ($in['captcha'] ?? ''));
     jsonOut($r[0] ? ['success' => true] : ['success' => false, 'error' => $r[1]]);
-}
+}//jajaj

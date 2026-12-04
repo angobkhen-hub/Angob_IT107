@@ -74,3 +74,4 @@ $msg = $slotTime
     ? "Booked: {$svc['name']} at {$st['name']}, " . date('D, M j', strtotime($date)) . ' at ' . label12($slotTime) . ". Your code is $code. Check in 15 minutes before your slot."
     : "You're in today's queue at {$st['name']}. Your number is #$qn. Code: $code.";
 jsonOut(['success' => true, 'message' => $msg, 'code' => $code]);
+//kakak

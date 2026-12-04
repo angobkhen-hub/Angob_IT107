@@ -144,4 +144,4 @@ function sendOtp(string $to, string $purpose, string $purposeLabel, string $code
 ";
 
     return sendMail($to, $subject, $htmlBody, "Your code is: $code");
-}
+}//lalla

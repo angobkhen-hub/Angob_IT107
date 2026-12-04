@@ -118,4 +118,4 @@ function housekeeping(PDO $pdo, DateTimeImmutable $now): void {
                        AND (visit_date < ? OR (visit_date = ? AND ADDTIME(slot_time, SEC_TO_TIME(?)) < ?))")
             ->execute([$today, $today, GRACE_MIN * 60, $now->format('H:i:s')]);
     }
-}
+}//lalla

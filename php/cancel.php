@@ -13,3 +13,4 @@ $u = $pdo->prepare("UPDATE visits SET status = 'cancelled' WHERE id = ? AND user
 $u->execute([$id, $userId, $v['status']]);
 if ($u->rowCount()) logEvent('VISIT_CANCELLED', null, $userId, "visit $id");
 jsonOut(['success' => $u->rowCount() > 0, 'message' => $u->rowCount() ? 'Visit cancelled.' : 'Could not cancel.']);
+//jall

@@ -49,4 +49,4 @@ $questions = [];
 foreach ($nos as $n) $questions[] = ['no' => $n, 'text' => QUESTION_BANK[$n] ?? 'Unknown question'];
 
 logEvent('RESET_REQUESTED', $user, $u ? (string) $u['id'] : null);
-jsonOut(['success' => true, 'questions' => $questions]);
+jsonOut(['success' => true, 'questions' => $questions]);//kakak

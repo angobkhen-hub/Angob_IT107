@@ -171,4 +171,4 @@ input.bad, select.bad { border-color: var(--rust); border-width: 2px; }
 .auth-form input.bad, .auth-form select.bad {
   border-color: var(--rust);
   box-shadow: 0 0 0 4px rgba(166,63,42,.12);
-}
+}/*yey

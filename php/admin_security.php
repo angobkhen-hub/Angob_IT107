@@ -51,3 +51,4 @@ foreach ($rows as $r) {
 arsort($types);
 
 jsonOut(['success' => true, 'days' => $days, 'series' => array_map('array_values', $series), 'types' => array_slice($types, 0, 14, true)]);
+//jaja

@@ -72,4 +72,4 @@ if ($to) {
 }
 
 unset($_SESSION['change_pw_token'], $_SESSION['change_pw_user']);
-jsonOut(['success' => true]);
+jsonOut(['success' => true]);//lala
